@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Calculadora de fabricación de hornos de convección forzada por combustión — Flamatec Hornos Industriales">
+<meta name="author" content="Flamatec Hornos Industriales">
+<title>Calculadora de Hornos v2 — Flamatec</title>
+<style>
+  :root{
+    --brand:#C8102E; --brand-d:#9E0C24; --ink:#16191D; --steel:#5B6570;
+    --line:#C9CFD5; --bg:#ECEEF0; --panel:#FFFFFF; --panel-2:#F6F8FA;
+    --muted:#5B6570; --accent:#3D6C8C; --accent-2:#E7EEF4;
+    --ok:#2E8B57; --warn:#B26A0F; --load:#E8B84B; --load-d:#9C7614;
+    --shadow:0 1px 2px rgba(22,25,29,.08),0 10px 28px rgba(22,25,29,.09);
+    --radius:14px; --mono:'Consolas','Courier New',monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#E7EDF3; --bg:#12161C; --panel:#1A2028; --panel-2:#20272F; --muted:#9DA9B5;
+      --line:#2C343E; --accent:#6FA8D6; --accent-2:#1C2A36; --brand:#F23B52; --brand-d:#C8102E;
+      --steel:#9DA9B5; --ok:#4FBF85; --warn:#E3A24A; --load:#D9A93A; --load-d:#F0CF7A;
+      --shadow:0 1px 2px rgba(0,0,0,.5),0 12px 32px rgba(0,0,0,.4); color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#E7EDF3; --bg:#12161C; --panel:#1A2028; --panel-2:#20272F; --muted:#9DA9B5;
+    --line:#2C343E; --accent:#6FA8D6; --accent-2:#1C2A36; --brand:#F23B52; --brand-d:#C8102E;
+    --steel:#9DA9B5; --ok:#4FBF85; --warn:#E3A24A; --load:#D9A93A; --load-d:#F0CF7A;
+    --shadow:0 1px 2px rgba(0,0,0,.5),0 12px 32px rgba(0,0,0,.4); color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 16px 64px}
+  header.top{background:#16191D;color:#fff;border-bottom:4px solid #C8102E}
+  .top .bar{max-width:1240px;margin:0 auto;padding:14px 16px 40px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .logo-slot{background:#fff;border-radius:10px;padding:8px 16px;display:flex;align-items:center;height:62px}
+  .logo-slot img{height:44px;width:auto;display:block}
+  .ttl h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.2px}
+  .ttl p{margin:4px 0 0;font-size:12.5px;color:#c7ccd2;max-width:680px}
+  .ttl .kick{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#F23B52;text-transform:uppercase}
+  .ttl .ver{display:inline-block;background:#C8102E;color:#fff;border-radius:6px;padding:1px 7px;font-size:11px;margin-left:8px;vertical-align:middle}
+  .theme-btn{margin-left:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:9px;padding:9px 13px;cursor:pointer;font-size:13px;font-weight:600}
+  .theme-btn:hover{background:rgba(255,255,255,.2)}
+  main{margin-top:-28px;position:relative}
+  header.top{position:relative;z-index:1}
+  .grid{display:grid;grid-template-columns:380px minmax(0,1fr);gap:18px;align-items:start}
+  @media(max-width:960px){.grid{grid-template-columns:1fr}.card.sticky{position:static;max-height:none}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}
+  .card h2{font-size:15px;margin:0;padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px;font-weight:800}
+  .card h2 .ic{width:22px;height:22px;flex:0 0 auto;color:var(--brand)}
+  .card h2 .tag{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted)}
+  .card .body{padding:16px 18px}
+  .sticky{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+  label.f{display:block;margin-bottom:11px}
+  label.f .lab{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:700}
+  label.f .lab .u{color:var(--accent);font-weight:800;white-space:nowrap}
+  .inp,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);color:var(--ink);font-size:14px;font-weight:700}
+  .inp:focus,select:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+  .inp[readonly]{opacity:.7}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .section-t{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--brand);font-weight:800;margin:6px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+  .section-t:first-child{border-top:none;padding-top:0}
+  .hint{font-size:11.5px;color:var(--muted);margin:-4px 0 11px}
+  .seg{display:flex;gap:6px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:11px}
+  .seg button{flex:1;border:none;background:transparent;color:var(--muted);padding:8px 6px;border-radius:7px;cursor:pointer;font-weight:800;font-size:12.5px}
+  .seg button.on{background:var(--brand);color:#fff}
+  .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  .res{border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:var(--panel-2);min-width:0}
+  .res.hot{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
+  .res .rl{font-size:12px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+  .res .rv{font-size:24px;font-weight:800;margin-top:5px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  .res .rv small{font-size:12.5px;color:var(--muted);font-weight:700;margin-left:4px}
+  .res .rsub{font-size:12px;color:var(--muted);margin-top:2px}
+  .res .rsub b{color:var(--ink)}
+  .pill{display:inline-block;font-size:11px;font-weight:800;border-radius:20px;padding:1px 8px;margin-top:6px}
+  .pill.down{background:rgba(46,139,87,.14);color:var(--ok)}
+  .pill.up{background:rgba(200,16,46,.12);color:var(--brand)}
+  .why{margin-top:8px}
+  .why>summary{cursor:pointer;font-size:12px;color:var(--accent);font-weight:800;list-style:none;display:inline-flex;align-items:center;gap:5px;user-select:none}
+  .why>summary::-webkit-details-marker{display:none}
+  .why>summary::before{content:"▸";transition:transform .15s}
+  .why[open]>summary::before{transform:rotate(90deg)}
+  .why .exp{margin-top:8px;font-size:12.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 11px}
+  .why .exp code,.note code{font-family:var(--mono);background:var(--accent-2);color:var(--ink);padding:1px 5px;border-radius:5px;font-size:12px;display:inline-block;margin:2px 0}
+  .tblw{overflow-x:auto}
+  .tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+  .tbl th,.tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+  .tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tbl td.n{font-weight:800}
+  .tbl td .q{color:var(--brand)}
+  .tbl tr.sub td{font-weight:800;background:var(--panel-2)}
+  .tbl tr.tot td{font-weight:800;color:var(--brand);border-top:2px solid var(--brand)}
+  .tbl td small{color:var(--muted);font-weight:600}
+  .meter{height:7px;background:var(--accent-2);border-radius:4px;overflow:hidden;min-width:60px}
+  .meter i{display:block;height:100%;background:var(--accent)}
+  .note{font-size:12px;color:var(--muted);background:var(--panel-2);border-left:3px solid var(--accent);padding:9px 12px;border-radius:0 8px 8px 0;margin-top:12px}
+  .note.nfpa{border-left-color:var(--brand)}
+  .note b{color:var(--ink)}
+  canvas#c3d{width:100%;height:440px;display:block;border-radius:12px;background:linear-gradient(180deg,var(--panel-2),var(--panel));cursor:grab;touch-action:none}
+  canvas#c3d:active{cursor:grabbing}
+  .view-ctrls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .view-ctrls button{background:var(--panel-2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .view-ctrls button:hover{border-color:var(--accent);color:var(--accent)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:13px;height:13px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+  .draw2{display:grid;grid-template-columns:1fr;gap:16px}
+  
+  .draw2 figure{margin:0;min-width:0}
+  .draw2 figcaption{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:6px}
+  svg.dwg{width:100%;height:auto;display:block;background:var(--panel-2);border-radius:12px;border:1px solid var(--line)}
+  .dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+  .dims div{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12px;color:var(--muted)}
+  .dims b{display:block;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .foot{margin-top:28px;text-align:center;font-size:12px;color:var(--muted)}
+  .warnbox{display:none;font-size:12.5px;color:var(--warn);background:rgba(199,125,26,.1);border:1px solid rgba(199,125,26,.35);border-radius:9px;padding:9px 12px;margin-bottom:14px}
+  .warnbox.show{display:block}
+  .warnbox li{margin:2px 0}
+  .warnbox ul{margin:0;padding-left:18px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+  .toolbar button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 16px;font-weight:800;cursor:pointer;font-size:13.5px}
+  .toolbar button:hover{border-color:var(--accent)}
+  .mt{margin-top:18px}
+  .crit{margin:0;padding-left:18px;font-size:13px}
+  .crit li{margin:5px 0}
+  .crit b{color:var(--ink)}
+  [hidden]{display:none!important}
+  .intro{font-size:12.5px;line-height:1.5;background:var(--accent-2);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+  .ask-btn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:800;font-size:12.5px;cursor:pointer}
+  .ask-btn:hover{filter:brightness(1.06)}
+  .ov{position:fixed;inset:0;background:rgba(10,14,20,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .ov.show{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);width:min(560px,100%);max-height:92vh;overflow:auto}
+  .modal .mh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:800}
+  .modal .mh .x{margin-left:auto;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;font-weight:800}
+  .modal .mb{padding:16px}
+  .modal textarea{width:100%;min-height:230px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--ink);font:13px/1.5 "Segoe UI",Arial;padding:11px;resize:vertical}
+  .modal .mactions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+  .modal .mactions button,.modal .mactions a{flex:1;min-width:130px;text-align:center;text-decoration:none;border-radius:9px;padding:10px;font-weight:800;font-size:13px;cursor:pointer;border:1px solid var(--line)}
+  .m-copy{background:var(--brand);color:#fff;border:0!important}
+  .m-wa{background:#25D366;color:#fff;border:0!important}
+  .m-sec{background:var(--panel-2);color:var(--ink)}
+  .copied{color:var(--ok);font-weight:800;font-size:12px;margin-left:4px}
+  .step{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--panel)}
+  .step.open{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .step-h{width:100%;display:flex;align-items:center;gap:10px;background:var(--panel-2);border:0;padding:11px 12px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+  .step-h:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .sn{width:26px;height:26px;border-radius:50%;background:var(--line);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 auto}
+  .step.done .sn{background:var(--ok);color:#fff}
+  .step.open .sn{background:var(--brand);color:#fff}
+  .st{flex:1;min-width:0;font-weight:800;font-size:13.5px}
+  .st small{display:block;font-weight:600;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .chev{color:var(--muted);transition:transform .15s}
+  .step.open .chev{transform:rotate(180deg)}
+  .opt{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:1px 6px;vertical-align:middle;margin-left:4px}
+  .step-b{padding:14px 12px 12px}
+  .step:not(.open) .step-b{display:none}
+  .need{font-size:12px;background:var(--panel-2);border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin-bottom:12px}
+  .inp.bad,select.bad{border-color:var(--brand)!important;background:rgba(200,16,46,.07)}
+  .errbox{display:none;font-size:12.5px;color:#fff;background:var(--brand);border-radius:10px;padding:11px 13px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .errbox.show{display:block}
+  .errbox b{color:#fff}
+  .errbox ul{margin:6px 0 0;padding-left:18px}
+  .errbox li{margin:2px 0}
+  .liveout{font-size:12.5px;font-weight:700;background:var(--accent-2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin:2px 0 11px}
+  .liveout b{color:var(--ink)} .liveout .ok{color:var(--ok)} .liveout .no{color:var(--brand)}
+  .sub-t{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:2px 0 7px}
+  .fh{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;font-weight:500;line-height:1.3}
+  .next{width:100%;background:var(--brand);color:#fff;border:0;border-radius:9px;padding:10px;font-weight:800;cursor:pointer;margin-top:4px;font-size:13px}
+  .next.sec{background:var(--panel-2);color:var(--ink);border:1px solid var(--line)}
+  @media print{.intro,.step-h,.next{display:none!important}}
+  @media print{
+    body{background:#fff}
+    .sticky,.theme-btn,.view-ctrls,.toolbar{display:none!important}
+    .grid{grid-template-columns:1fr}
+    .card{box-shadow:none;break-inside:avoid}
+    .why .exp{display:block}
+    main{margin-top:0}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="logo-slot"><img src="data:image/jpeg;base64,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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/2Q==" alt="Flamatec Hornos Industriales"></div>
+    <div class="ttl">
+      <div class="kick">Hornos Industriales</div>
+      <h1>Calculadora de Fabricación de Hornos <span class="ver">v2</span></h1>
+      <p>Convección forzada por combustión. Del acomodo de la carga al horno: dimensiones, balance térmico completo, ventilación NFPA 86, caja de combustión por velocidad de aire y lista de materiales.</p>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button">🌓 Tema</button>
+  </div>
+</header>
+
+<div class="ov" id="askOv">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Pedir datos al cliente">
+    <div class="mh"><span>✉️ Pedir datos al cliente</span><button type="button" class="x" id="askClose">✕</button></div>
+    <div class="mb">
+      <div class="row2">
+        <label class="f"><span class="lab">Formato</span>
+          <select id="msgTone">
+            <option value="wa">WhatsApp (breve)</option>
+            <option value="mail">Correo (formal)</option>
+            <option value="list">Lista de verificación</option>
+          </select></label>
+        <label class="f"><span class="lab">Nombre del cliente <span class="u">opc.</span></span><input class="inp" id="msgName" placeholder="Ing. Pérez"></label>
+      </div>
+      <label class="f"><span class="lab">WhatsApp del cliente <span class="u">opc. · 10 díg.</span></span><input class="inp" id="msgPhone" placeholder="8181234567" inputmode="numeric"></label>
+      <textarea id="msgText" spellcheck="false"></textarea>
+      <div class="mactions">
+        <button type="button" class="m-copy" id="msgCopy">📋 Copiar<span class="copied" id="msgCopied" hidden>✓ copiado</span></button>
+        <a class="m-wa" id="msgWa" target="_blank" rel="noopener">💬 Abrir WhatsApp</a>
+        <a class="m-sec" id="msgMail">✉️ Abrir correo</a>
+      </div>
+      <div class="hint" style="margin-top:10px">El mensaje se adapta a la forma de carga elegida (prismática o cilíndrica). Revísalo y edítalo antes de enviarlo.</div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="grid">
+    <!-- ============ ENTRADAS ============ -->
+    <section class="card sticky" aria-label="Datos de entrada">
+      <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Datos del horno</h2>
+      <div class="body">
+        <div class="intro">
+          <b>Cómo llenarla:</b> ve paso por paso. Los pasos <b>1 y 2</b> son obligatorios. Del <b>3 al 5</b> ya vienen con valores típicos; cámbialos solo si tienes el dato. Los resultados se actualizan al momento.
+          <div><button type="button" class="ask-btn" id="askBtn">✉️ ¿No tienes las medidas? Pídeselas al cliente</button></div>
+        </div>
+
+        <!-- PASO 1 -->
+        <div class="step open" data-step="1">
+          <button type="button" class="step-h"><span class="sn">1</span><span class="st">Tamaño y acomodo<small id="sum1"></small></span><span class="chev">▾</span></button>
+          <div class="step-b">
+            <div class="need">Necesitas: medidas del carro o pieza y cuántos entran por carga. Si ya tienes las medidas del horno, usa <b>Medidas manuales</b>.</div>
+            <div class="seg" id="modo">
+              <button type="button" data-v="carga" class="on">Desde la carga</button>
+              <button type="button" data-v="manual">Medidas manuales</button>
+            </div>
+            <div class="sub-t">Forma de la pieza o carro</div>
+            <div class="seg" id="forma">
+              <button type="button" data-v="prism" class="on">Prismática (caja)</button>
+              <button type="button" data-v="cyl">Cilíndrica (rotor / bobina)</button>
+            </div>
+            <div id="prismBox">
+              <div class="row3">
+                <label class="f"><span class="lab">Largo <span class="u">m</span></span><input class="inp" type="number" id="cL" value="1.2" step="0.05" min="0.1"></label>
+                <label class="f"><span class="lab">Ancho <span class="u">m</span></span><input class="inp" type="number" id="cW" value="1.0" step="0.05" min="0.1"></label>
+                <label class="f"><span class="lab">Alto <span class="u">m</span></span><input class="inp" type="number" id="cH" value="1.8" step="0.05" min="0.1"></label>
+              </div>
+            </div>
+            <div id="cylBox" hidden>
+              <div class="row2">
+                <label class="f"><span class="lab">Diámetro Ø <span class="u">m</span></span><input class="inp" type="number" id="cDia" value="0.8" step="0.05" min="0.05"></label>
+                <label class="f"><span class="lab">Longitud <span class="u">m</span></span><input class="inp" type="number" id="cLen" value="1.6" step="0.05" min="0.05"></label>
+              </div>
+              <div class="seg" id="orient">
+                <button type="button" data-v="h" class="on">Acostada (eje horizontal)</button>
+                <button type="button" data-v="v">Parada (eje vertical)</button>
+              </div>
+              <div class="hint" id="orientHint"></div>
+            </div>
+            <div class="sub-t">Cuántos y cómo se acomodan</div>
+            <div class="row3">
+              <label class="f"><span class="lab">A lo largo</span><input class="inp" type="number" id="nL" value="2" step="1" min="1"><span class="fh">en fila hacia el fondo</span></label>
+              <label class="f"><span class="lab">A lo ancho</span><input class="inp" type="number" id="nW" value="2" step="1" min="1"><span class="fh">lado a lado</span></label>
+              <label class="f"><span class="lab">Separación <span class="u">m</span></span><input class="inp" type="number" id="sep" value="0.15" step="0.05" min="0"><span class="fh">entre carros</span></label>
+            </div>
+            <label class="f"><span class="lab">Holgura carga–pared <span class="u">m</span></span><input class="inp" type="number" id="holg" value="0.15" step="0.05" min="0"><span class="fh">Espacio libre entre la carga y paredes, puertas y plenums.</span></label>
+            <div class="sub-t">Patrón de flujo de aire</div>
+            <div class="seg" id="flujo">
+              <button type="button" data-v="horizontal" class="on">Horizontal</button>
+              <button type="button" data-v="vertical">Vertical</button>
+            </div>
+            <div class="hint" id="flujoHint"></div>
+            <div id="manualBox" hidden>
+              <div class="sub-t">Medidas interiores del horno</div>
+              <div class="row3">
+                <label class="f"><span class="lab">Alto <span class="u">m</span></span><input class="inp" type="number" id="alto" value="2.3" step="0.05" min="0.3"></label>
+                <label class="f"><span class="lab">Ancho <span class="u">m</span></span><input class="inp" type="number" id="ancho" value="2.8" step="0.05" min="0.3"></label>
+                <label class="f"><span class="lab">Largo <span class="u">m</span></span><input class="inp" type="number" id="largo" value="2.6" step="0.05" min="0.3"></label>
+              </div>
+              <div class="hint">La herramienta revisa si la carga cabe con las holguras y plenums.</div>
+            </div>
+            <div class="liveout" id="step1out"></div>
+            <button type="button" class="next" data-go="2">Siguiente: carga y proceso →</button>
+          </div>
+        </div>
+
+        <!-- PASO 2 -->
+        <div class="step" data-step="2">
+          <button type="button" class="step-h"><span class="sn">2</span><span class="st">Carga y proceso<small id="sum2"></small></span><span class="chev">▾</span></button>
+          <div class="step-b">
+            <div class="need">Necesitas: peso por ciclo, material, temperatura de proceso, en cuánto tiempo debe llegar y si hay solventes.</div>
+            <div class="row2">
+              <label class="f"><span class="lab">Peso carga <span class="u">kg</span></span><input class="inp" type="number" id="peso" value="5000" step="50" min="0"><span class="fh">piezas por ciclo, sin carros</span></label>
+              <label class="f"><span class="lab">Carros / racks <span class="u">kg</span></span><input class="inp" type="number" id="pesoRack" value="400" step="25" min="0"><span class="fh">acero que entra con la carga</span></label>
+            </div>
+            <div class="row2">
+              <label class="f"><span class="lab">Material</span><select id="material"></select></label>
+              <label class="f"><span class="lab">Cp <span class="u">kcal/kg°C</span></span><input class="inp" type="number" id="cp" value="0.125" step="0.005" min="0.01" readonly><span class="fh">se llena solo; editable en "Otro"</span></label>
+            </div>
+            <div class="row3">
+              <label class="f"><span class="lab">T. proceso <span class="u">°C</span></span><input class="inp" type="number" id="tOp" value="80" step="5"></label>
+              <label class="f"><span class="lab">T. ambiente <span class="u">°C</span></span><input class="inp" type="number" id="tAmb" value="20" step="1"><span class="fh">la más fría del año</span></label>
+              <label class="f"><span class="lab">Calentam. <span class="u">hr</span></span><input class="inp" type="number" id="tHr" value="1" step="0.25" min="0.1"><span class="fh">de frío a T. proceso</span></label>
+            </div>
+            <div class="sub-t">¿El proceso libera solventes? (NFPA 86)</div>
+            <div class="seg" id="clase">
+              <button type="button" data-v="B" class="on">No · Clase B</button>
+              <button type="button" data-v="A">Sí · Clase A</button>
+            </div>
+            <div class="hint">Pintura, barniz, adhesivos o resinas con solvente = Clase A.</div>
+            <label class="f" id="solvBox" hidden><span class="lab">Solvente evaporado <span class="u">L/hr</span></span><input class="inp" type="number" id="solv" value="4" step="0.5" min="0"><span class="fh">litros de solvente que se evaporan por hora dentro del horno</span></label>
+            <button type="button" class="next" data-go="3">Siguiente: ventilación y panel →</button>
+          </div>
+        </div>
+
+        <!-- PASO 3 -->
+        <div class="step" data-step="3">
+          <button type="button" class="step-h"><span class="sn">3</span><span class="st">Ventilación y panel <span class="opt">Opcional</span><small id="sum3"></small></span><span class="chev">▾</span></button>
+          <div class="step-b">
+            <div class="need">Valores típicos ya cargados. Cambia solo si el cliente o el proceso lo pide.</div>
+            <div class="row2">
+              <label class="f"><span class="lab">Cambios aire <span class="u">/min</span></span><input class="inp" type="number" id="cambios" value="5" step="0.5" min="1"><span class="fh">uniformidad: más cambios, más pareja</span></label>
+              <label class="f"><span class="lab">Extractor mín. <span class="u">% recirc.</span></span><input class="inp" type="number" id="extPct" value="20" step="1" min="0"></label>
+            </div>
+            <div class="row3">
+              <label class="f"><span class="lab">Panel <span class="u">pulg</span></span><input class="inp" type="number" id="esp" value="6" step="1" min="2"></label>
+              <label class="f"><span class="lab">k aislante <span class="u">BTU·in/h·ft²·°F</span></span><input class="inp" type="number" id="kIns" value="0.30" step="0.01" min="0.1"></label>
+              <label class="f"><span class="lab">Puentes <span class="u">×</span></span><input class="inp" type="number" id="puentes" value="1.25" step="0.05" min="1"></label>
+            </div>
+            <div class="row2">
+              <label class="f"><span class="lab">Piso</span>
+                <select id="piso"><option value="1">Aislado (6 caras)</option><option value="0">Sin aislar (sobre losa)</option></select></label>
+              <label class="f"><span class="lab">Merma material <span class="u">%</span></span><input class="inp" type="number" id="merma" value="10" step="1" min="0"></label>
+            </div>
+            <button type="button" class="next" data-go="4">Siguiente: quemador y caja →</button>
+          </div>
+        </div>
+
+        <!-- PASO 4 -->
+        <div class="step" data-step="4">
+          <button type="button" class="step-h"><span class="sn">4</span><span class="st">Quemador y caja de combustión <span class="opt">Opcional</span><small id="sum4"></small></span><span class="chev">▾</span></button>
+          <div class="step-b">
+            <div class="need">Elige combustible y ubicación de la caja. El largo de flama y la velocidad salen del catálogo del quemador (Maxon, Eclipse, Hauck).</div>
+            <div class="row2">
+              <label class="f"><span class="lab">Combustible</span>
+                <select id="fuel">
+                  <option value="ng">Gas natural</option>
+                  <option value="lp">Gas LP</option>
+                  <option value="diesel">Diésel</option>
+                </select></label>
+              <label class="f"><span class="lab">Ubicación caja</span>
+                <select id="camPosSel"><option value="superior">Superior (techo)</option><option value="lateral">Lateral</option></select></label>
+            </div>
+            <div class="row3">
+              <label class="f"><span class="lab">Calor disp. <span class="u">%</span></span><input class="inp" type="number" id="eff" value="90" step="1" min="40" max="100"></label>
+              <label class="f"><span class="lab">F. seguridad <span class="u">×</span></span><input class="inp" type="number" id="fs" value="1.2" step="0.05" min="1"></label>
+              <label class="f"><span class="lab">Exceso aire <span class="u">%</span></span><input class="inp" type="number" id="exAir" value="15" step="5" min="0"></label>
+            </div>
+            <div class="row3">
+              <label class="f"><span class="lab">Largo flama <span class="u">m</span></span><input class="inp" type="number" id="flama" value="0.6" step="0.05" min="0.1"></label>
+              <label class="f"><span class="lab">Mezcla <span class="u">m</span></span><input class="inp" type="number" id="mezcla" value="0.6" step="0.05" min="0"></label>
+              <label class="f"><span class="lab">V. caja <span class="u">ft/min</span></span><input class="inp" type="number" id="vBox" value="1800" step="100" min="300"></label>
+            </div>
+            <div class="row3">
+              <label class="f"><span class="lab">V. plenum <span class="u">ft/min</span></span><input class="inp" type="number" id="vPlen" value="1500" step="100" min="300"></label>
+              <label class="f"><span class="lab">Plenum mín. <span class="u">m</span></span><input class="inp" type="number" id="pMin" value="0.25" step="0.05" min="0.1"></label>
+              <label class="f"><span class="lab">Lib. máx. <span class="u">BTU/h·ft³</span></span><input class="inp" type="number" id="hrrMax" value="50000" step="1000" min="5000"></label>
+            </div>
+            <button type="button" class="next" data-go="5">Siguiente: espacio en planta →</button>
+          </div>
+        </div>
+
+        <!-- PASO 5 -->
+        <div class="step" data-step="5">
+          <button type="button" class="step-h"><span class="sn">5</span><span class="st">Espacio en planta <span class="opt">Opcional</span><small id="sum5"></small></span><span class="chev">▾</span></button>
+          <div class="step-b">
+            <div class="need">Para calcular el área de piso que necesita el cliente.</div>
+            <div class="row2">
+              <label class="f"><span class="lab">Hojas de puerta</span>
+                <select id="puertas"><option value="2">2 (doble)</option><option value="1">1 (sencilla)</option></select></label>
+              <label class="f"><span class="lab">Servicio alrededor <span class="u">m</span></span><input class="inp" type="number" id="serv" value="1.0" step="0.1" min="0"><span class="fh">acceso a tren de válvulas y tablero</span></label>
+            </div>
+            <button type="button" class="next sec" id="printBtn">🖨️ Imprimir / guardar PDF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RESULTADOS ============ -->
+    <div style="min-width:0">
+      <div class="errbox" id="err"></div>
+      <div class="warnbox" id="warn"></div>
+
+      <section class="card">
+        <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2z"/><path d="M9 21h6"/></svg>Resultados</h2>
+        <div class="body">
+          <div class="results" id="resultGrid"></div>
+          <div class="note" id="burnerNote"></div>
+        </div>
+      </section>
+
+      <section class="card mt">
+        <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Balance térmico<span class="tag">BTU/hr</span></h2>
+        <div class="body">
+          <div class="tblw"><table class="tbl" id="balance"></table></div>
+          <div class="note" id="balNote"></div>
+        </div>
+      </section>
+
+      <section class="card mt">
+        <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M9 3v18"/></svg>Acomodo</h2>
+        <div class="body">
+          <div class="draw2">
+            <figure><figcaption>Planta · vista superior</figcaption><svg id="plan" class="dwg" viewBox="0 0 760 480" role="img" aria-label="Vista en planta del horno"></svg></figure>
+            <figure><figcaption>Corte frontal · flujo de aire</figcaption><svg id="corte" class="dwg" viewBox="0 0 760 480" role="img" aria-label="Corte frontal con flujo de aire"></svg></figure>
+          </div>
+          <div class="legend">
+            <span><i class="sw" style="background:var(--load)"></i> Carga / carros</span>
+            <span><i class="sw" style="background:var(--accent);opacity:.35"></i> Plenum</span>
+            <span><i class="sw" style="background:var(--brand)"></i> Caja de combustión</span>
+            <span><i class="sw" style="background:var(--ok)"></i> Aire de suministro</span>
+            <span><i class="sw" style="background:var(--accent)"></i> Retorno</span>
+          </div>
+          <div class="dims" id="dims"></div>
+        </div>
+      </section>
+
+      <section class="card mt">
+        <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21V12h6v9"/></svg>Vista 3D</h2>
+        <div class="body">
+          <canvas id="c3d"></canvas>
+          <div class="view-ctrls">
+            <button type="button" data-v="iso">Isométrico</button>
+            <button type="button" data-v="front">Frente</button>
+            <button type="button" data-v="side">Lateral</button>
+            <button type="button" data-v="top">Superior</button>
+            <button type="button" id="spin">▶ Girar</button>
+          </div>
+          <div class="legend">
+            <span><i class="sw" style="background:#c3ccd6"></i> Gabinete / paneles</span>
+            <span><i class="sw" style="background:#C8102E"></i> Caja de combustión</span>
+            <span><i class="sw" style="background:#3a434e"></i> Quemador, ventilador y chimenea</span>
+            <span>Arrastra para rotar · rueda para zoom</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card mt">
+        <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/></svg>Lista de materiales · gabinete</h2>
+        <div class="body"><div class="tblw"><table class="tbl" id="matBov"></table></div></div>
+      </section>
+
+      <section class="card mt">
+        <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c3 4 5 6.5 5 10a5 5 0 0 1-10 0c0-3.5 2-6 5-10z"/></svg>Caja de combustión · dimensionamiento y materiales</h2>
+        <div class="body">
+          <div class="tblw"><table class="tbl" id="matCam"></table></div>
+          <div class="note nfpa" id="nfpaNote"></div>
+        </div>
+      </section>
+
+      <section class="card mt">
+        <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Criterios de diseño a validar</h2>
+        <div class="body">
+          <ul class="crit">
+            <li><b>Velocidad en caja y largo de flama:</b> confirmar con el catálogo del quemador. Los quemadores de línea suelen requerir profile plate para alcanzar la velocidad de perfil.</li>
+            <li><b>k del aislante:</b> 0.30 es lana mineral de ~6 lb/ft³ a temperatura media baja. A 250 °C o más sube; revisar la hoja técnica.</li>
+            <li><b>Calor disponible:</b> 90% para fuego directo (la extracción ya se cuenta aparte). Fuego indirecto con intercambiador: 70–80%.</li>
+            <li><b>Ventilación de solventes:</b> se usa el criterio base de 10,000 ft³ estándar de aire por galón de solvente. Si se conoce el LFL del solvente o es horno batch, aplicar el cálculo completo de NFPA 86.</li>
+            <li><b>Venteo de deflagración:</b> 1 ft² por cada 15 ft³ es regla práctica. El diseño final va con NFPA 68.</li>
+            <li><b>Holguras y plenum mínimo:</b> ajustar a la práctica de Flamatec en campo.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="foot">
+    Flamatec S.A. de C.V. · Hornos Industriales · Herramienta interna de prediseño v2. Resultados orientativos; validar con la NFPA 86 vigente y el fabricante del quemador.
+  </div>
+</main>
+
+<script>
+"use strict";
+/* ======================= CONSTANTES ======================= */
+const MATERIALES = [
+  {n:"Estatores (bobina + núcleo)", cp:0.125},
+  {n:"Acero al carbón", cp:0.12},
+  {n:"Acero inoxidable", cp:0.12},
+  {n:"Hierro fundido", cp:0.13},
+  {n:"Cobre", cp:0.092},
+  {n:"Aluminio", cp:0.22},
+  {n:"Bronce / Latón", cp:0.09},
+  {n:"Vidrio", cp:0.20},
+  {n:"Cerámica / Refractario", cp:0.20},
+  {n:"Concreto", cp:0.21},
+  {n:"Madera", cp:0.42},
+  {n:"Pintura / recubrimiento (curado)", cp:0.35},
+  {n:"Agua", cp:1.0},
+  {n:"Otro (manual)", cp:null},
+];
+const M2FT=3.28084, FT2_M2=10.7639, FT3_M3=35.3147, KG2LB=2.20462, IN2M=0.0254;
+const SHEET_3x10=(2.7*0.3048)*(10*0.3048);   // m² útiles hoja 3×10 restando dobleces
+const SHEET_4x10=(4*0.3048)*(10*0.3048);     // m² hoja 4×10
+const LANA_PZA=(24*IN2M)*(48*IN2M);           // placa 24"×48"
+const FIBRA_ROLLO=(24*IN2M)*(300*IN2M);       // rollo 24"×300"
+const KGM2_GALV18=10.3, KGM2_GALV16=12.6, KGM2_INOX16=12.2;
+const KGM_PTR4=10.9, DENS_LANA=96, DENS_FIBRA=128;
+const QUEM_LEN=0.8;                           // quemador + tren de válvulas que sobresale (m)
+const FUELS={
+  ng:{n:"Gas natural",air:0.0100},
+  lp:{n:"Gas LP",air:0.0098},
+  diesel:{n:"Diésel",air:0.0100}
+};
+
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0;};
+const fmt=(v,d=0)=>(isFinite(v)?v:0).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+const roundUp=(v,s=0.05)=>Math.ceil(v/s-1e-9)*s;
+const r2=v=>Math.round(v*100)/100;
+const S={modo:"carga",flujo:"horizontal",clase:"B",camPos:"superior",shape:"prism",orient:"h"};
+
+(function(){
+  const sel=$("material");
+  MATERIALES.forEach((m,i)=>{const o=document.createElement("option");o.value=i;o.textContent=m.n;sel.appendChild(o);});
+  sel.value=0;
+  sel.addEventListener("change",()=>{
+    const m=MATERIALES[+sel.value];
+    if(m.cp!==null){$("cp").value=m.cp;$("cp").readOnly=true;} else {$("cp").readOnly=false;$("cp").focus();}
+    render();
+  });
+})();
+
+/* ======================= CÁLCULO ======================= */
+function calc(){
+  const t=num("esp")*IN2M, holg=num("holg"), pMin=num("pMin")||0.2, vPlen=num("vPlen")||1500, cambios=num("cambios")||1;
+  const sep=num("sep");
+  // Caja envolvente de UNA pieza: cL (hacia el fondo/largo), cW (ancho), cH (altura)
+  let cL,cW,cH,pieceD=0,pieceLen=0;
+  if(S.shape==="cyl"){
+    pieceD=num("cDia"); pieceLen=num("cLen");
+    if(S.orient==="v"){ cL=pieceD; cW=pieceD; cH=pieceLen; }   // parada: eje vertical
+    else { cL=pieceLen; cW=pieceD; cH=pieceD; }                // acostada: eje hacia el fondo
+  } else {
+    cL=num("cL"); cW=num("cW"); cH=num("cH");
+  }
+  const nL=Math.max(1,Math.round(num("nL"))), nW=Math.max(1,Math.round(num("nW")));
+  const loadL=nL*cL+(nL-1)*sep, loadW=nW*cW+(nW-1)*sep, loadH=cH;
+  const horiz=S.flujo==="horizontal", nP=2;
+  const pisoAisl=$("piso").value==="1";
+
+  // ---- Dimensiones interiores (iterando el plenum con el caudal) ----
+  let W,H,L,p=pMin,recirc=0,volFt3=0;
+  for(let i=0;i<5;i++){
+    if(S.modo==="carga"){
+      L=r2(roundUp(loadL+2*holg));
+      W=r2(roundUp(loadW+2*holg+nP*p));
+      H=r2(roundUp(loadH+holg+(horiz?0:p)));
+    } else { H=num("alto");W=num("ancho");L=num("largo"); }
+    volFt3=H*W*L*FT3_M3;
+    recirc=volFt3*cambios;
+    // Plenum lateral: el aire baja por él → sección = fondo × largo.
+    // Horizontal: un plenum suministra y otro retorna (100% c/u). Vertical: los dos suministran (50% c/u).
+    const pSide=((horiz?recirc:recirc/2)/(vPlen*L*M2FT))/M2FT;
+    // Plenum de techo (vertical, succión): el aire corre a lo largo hacia la caja → sección = fondo × ancho
+    const pTop=horiz?0:(recirc/(vPlen*W*M2FT))/M2FT;
+    p=Math.max(pMin,r2(roundUp(Math.max(pSide,pTop))));
+  }
+  const volM3=H*W*L;
+  const availW=W-2*holg-nP*p, availL=L-2*holg, availH=H-holg-(horiz?0:p);
+  const fits=loadW<=availW+1e-6 && loadL<=availL+1e-6 && loadH<=availH+1e-6;
+
+  // ---- Geometría exterior y áreas ----
+  const We=W+2*t, Le=L+2*t, He=H+t+(pisoAisl?t:0);
+  const area=(a,b,c,floor)=>2*a*b+2*a*c+b*c*(floor?2:1);   // a=alto, b=ancho, c=largo
+  const intArea=area(H,W,L,pisoAisl), extArea=area(He,We,Le,pisoAisl);
+  const meanArea=(intArea+extArea)/2;
+
+  // ---- Temperaturas ----
+  const tOp=num("tOp"), tAmb=num("tAmb"), cp=num("cp"), tHr=num("tHr")||1;
+  const dTF=(tOp-tAmb)*1.8, Tf=tOp*1.8+32, TambF=tAmb*1.8+32;
+
+  // ---- Ventilación ----
+  const extPct=num("extPct")/100;
+  const extPctCFM=recirc*extPct;
+  const solvLh=S.clase==="A"?num("solv"):0;
+  const galh=solvLh/3.785;
+  const scfmSolv=galh*10000/60;
+  const acfmSolv=scfmSolv*(Tf+460)/530;
+  const extACFM=Math.max(extPctCFM,acfmSolv);
+  const extRige=acfmSolv>extPctCFM?"solvente":"porcentaje";
+  const extSCFM=extACFM*530/(Tf+460);
+
+  // ---- Balance térmico ----
+  const peso=num("peso"), pesoRack=num("pesoRack");
+  const mSkinInt=intArea*KGM2_GALV18, mSkinExt=extArea*KGM2_GALV18;
+  const mIns=meanArea*t*DENS_LANA;
+  const kIns=num("kIns")||0.3, espIn=num("esp")||6, puentes=num("puentes")||1;
+  const U=1/(espIn/kIns+0.68);
+  const Q={};
+  Q.carga=peso*KG2LB*cp*dTF/tHr;
+  Q.rack=pesoRack*KG2LB*0.12*dTF/tHr;
+  Q.estr=(mSkinInt*0.12+mIns*0.20*0.5)*KG2LB*dTF/tHr;
+  Q.pared=U*meanArea*FT2_M2*dTF*puentes;
+  Q.piso=pisoAisl?0:0.25*L*W*FT2_M2*dTF;
+  Q.ext=1.08*extSCFM*dTF;
+  const Qnet=Q.carga+Q.rack+Q.estr+Q.pared+Q.piso+Q.ext;
+  const Qhold=Q.pared+Q.piso+Q.ext;
+  const eff=(num("eff")||90)/100, fs=num("fs")||1;
+  const Qbruto=Qnet/eff, Qdis=Qbruto*fs;
+  // Fórmula anterior (hoja original) para comparar
+  const qOld=(peso*KG2LB*cp*(Tf-32)+((Tf/100)*1.8)*(volFt3*60))*fs;
+
+  // ---- Combustión ----
+  const fuel=$("fuel").value, F=FUELS[fuel], exAir=num("exAir")/100;
+  const aireComb=Qdis*F.air*(1+exAir)/60;
+  let cons;
+  if(fuel==="ng") cons={v:Qdis/1030*0.028317,u:"m³/hr",d:`${fmt(Qdis/1030,0)} ft³/hr a 1,030 BTU/ft³`};
+  else if(fuel==="lp") cons={v:Qdis/91500*3.785,u:"L/hr",d:`líquido · ${fmt(Qdis/21548/KG2LB,1)} kg/hr · ${fmt(Qdis/2516,0)} ft³/hr vapor`};
+  else cons={v:Qdis/138500*3.785,u:"L/hr",d:`a 138,500 BTU/gal`};
+
+  // ---- Caja de combustión (por velocidad del aire recirculado) ----
+  const vBox=num("vBox")||1800;
+  const aBoxFt2=recirc/vBox, aBoxM2=aBoxFt2/FT2_M2;
+  const cw=r2(roundUp(Math.sqrt(aBoxM2*1.25)));
+  const ch=r2(roundUp(aBoxM2/cw));
+  const cl=r2(roundUp(num("flama")+num("mezcla")));
+  const camVolM3=cw*ch*cl, camVolFt3=camVolM3*FT3_M3;
+  const hrr=Qdis/camVolFt3, hrrMax=num("hrrMax")||50000;
+  const vReal=recirc/(cw*ch*FT2_M2);
+  const camArea=2*(cw*ch+cw*cl+ch*cl);
+  const tc=4*IN2M;
+  const camAreaExt=2*((cw+2*tc)*(ch+2*tc)+(cw+2*tc)*(cl+2*tc)+(ch+2*tc)*(cl+2*tc));
+  const mrm=1+num("merma")/100;
+  const camInox=camArea/SHEET_4x10*mrm, camGalv=camAreaExt/SHEET_4x10*mrm;
+  const camFibra=((camArea+camAreaExt)/2)*2/FIBRA_ROLLO*mrm;
+  const camW=cw+2*tc, camH=ch+2*tc, camL=cl+2*tc;   // dimensiones exteriores de la caja
+  const mCam=camArea*KGM2_INOX16+camAreaExt*KGM2_GALV16+((camArea+camAreaExt)/2)*tc*DENS_FIBRA;
+
+  // ---- Purga y venteo NFPA 86 ----
+  const ductVolFt3=aBoxM2*1.5*FT3_M3;
+  const purgaVolFt3=volFt3+camVolFt3+ductVolFt3;
+  const purgaFt3=4*purgaVolFt3;
+  const purgaMin=extACFM>0?purgaFt3/extACFM:0;
+  const venteoFt2=volFt3/15, venteoM2=venteoFt2/FT2_M2;
+
+  // ---- Estructura y materiales del gabinete ----
+  const nF=Math.ceil(Le/1.2)+1;
+  const ptrM=(nF*(2*He+2*We)+4*Le)*mrm;
+  const galvInt=intArea/SHEET_3x10*mrm, galvExt=extArea/SHEET_3x10*mrm;
+  const capas=Math.max(1,Math.round(espIn/3));
+  const lana=capas*meanArea/LANA_PZA*mrm;
+  const pesoHorno=mSkinInt+mSkinExt+mIns+ptrM*KGM_PTR4+mCam;
+
+  // ---- Huella en planta ----
+  const lat=S.camPos==="lateral";
+  const eqW=We+(lat?camW:0);
+  const eqL=Math.max(Le,camL)+QUEM_LEN;
+  const eqH=lat?Math.max(He,camH+0.2):He+camH+0.9;   // superior: + caja + chimenea
+  const puertas=+$("puertas").value, swing=We/puertas, serv=num("serv");
+  const footW=eqW+2*serv, footL=eqL+swing+2*serv;
+
+  return {t,holg,p,nP,horiz,pisoAisl,loadL,loadW,loadH,cL,cW,cH,nL,nW,sep,fits,availW,availL,availH,
+    shape:S.shape,orient:S.orient,pieceD,pieceLen,
+    W,H,L,We,He,Le,volM3,volFt3,intArea,extArea,meanArea,
+    tOp,tAmb,cp,tHr,dTF,Tf,peso,pesoRack,U,Q,Qnet,Qhold,eff,fs,Qbruto,Qdis,qOld,
+    recirc,cambios,extPct,extPctCFM,solvLh,galh,scfmSolv,acfmSolv,extACFM,extSCFM,extRige,
+    fuel,F,aireComb,cons,
+    cam:{cw,ch,cl,camW,camH,camL,aBoxFt2,aBoxM2,volM3:camVolM3,volFt3:camVolFt3,hrr,hrrMax,vBox,vReal,area:camArea,areaExt:camAreaExt,inox:camInox,galv:camGalv,fibra:camFibra,mass:mCam},
+    ductVolFt3,purgaVolFt3,purgaFt3,purgaMin,venteoFt2,venteoM2,
+    nF,ptrM,galvInt,galvExt,capas,lana,mSkinInt,mSkinExt,mIns,pesoHorno,
+    lat,eqW,eqL,eqH,puertas,swing,serv,footW,footL};
+}
+
+/* ======================= RENDER ======================= */
+function resCard(label,value,unit,sub,hot,why,extra){
+  return `<div class="res ${hot?'hot':''}"><div class="rl">${label}</div>
+    <div class="rv">${value}<small>${unit||''}</small></div>
+    ${sub?`<div class="rsub">${sub}</div>`:''}${extra||''}
+    ${why?`<details class="why"><summary>¿Cómo se calcula?</summary><div class="exp">${why}</div></details>`:''}</div>`;
+}
+const ALLIDS=["cDia","cLen","cL","cW","cH","nL","nW","sep","holg","alto","ancho","largo","peso","pesoRack","cp","tHr","tOp","tAmb","cambios","extPct","esp","kIns","puentes","merma","eff","fs","exAir","flama","mezcla","vBox","vPlen","pMin","hrrMax","serv","solv"];
+function validate(r){
+  const E=[],W=[],bad=[];
+  const err=(id,ok,msg)=>{if(!ok){E.push(msg);if(id)bad.push(id);}};
+  const pos=id=>num(id)>0, nn=id=>num(id)>=0;
+  // Paso 1 — geometría de carga / horno
+  if(S.modo==="carga"){
+    if(S.shape==="cyl"){
+      err("cDia",pos("cDia"),"Diámetro de la pieza: debe ser mayor que 0.");
+      err("cLen",pos("cLen"),"Longitud de la pieza: debe ser mayor que 0.");
+    } else {
+      err("cL",pos("cL"),"Largo de la pieza: debe ser mayor que 0.");
+      err("cW",pos("cW"),"Ancho de la pieza: debe ser mayor que 0.");
+      err("cH",pos("cH"),"Alto de la pieza: debe ser mayor que 0.");
+    }
+    err("nL",num("nL")>=1,"Piezas a lo largo: mínimo 1.");
+    err("nW",num("nW")>=1,"Piezas a lo ancho: mínimo 1.");
+    err("sep",nn("sep"),"Separación entre piezas: no puede ser negativa.");
+    err("holg",nn("holg"),"Holgura carga–pared: no puede ser negativa.");
+  } else {
+    err("alto",pos("alto"),"Alto interior del horno: debe ser mayor que 0.");
+    err("ancho",pos("ancho"),"Ancho interior del horno: debe ser mayor que 0.");
+    err("largo",pos("largo"),"Largo interior del horno: debe ser mayor que 0.");
+    if(!r.fits){E.push(`La carga NO cabe en las medidas manuales: libre ${fmt(r.availH,2)}×${fmt(r.availW,2)}×${fmt(r.availL,2)} m (al×an×la) vs carga ${fmt(r.loadH,2)}×${fmt(r.loadW,2)}×${fmt(r.loadL,2)} m. Aumenta el horno o reduce carga/holguras.`);["alto","ancho","largo"].forEach(id=>bad.push(id));}
+  }
+  // Paso 2 — carga y proceso
+  err("peso",pos("peso"),"Peso de carga: debe ser mayor que 0.");
+  err("pesoRack",nn("pesoRack"),"Peso de carros/racks: no puede ser negativo.");
+  err("cp",pos("cp"),"Calor específico Cp: debe ser mayor que 0.");
+  err("tHr",pos("tHr"),"Tiempo de calentamiento: debe ser mayor que 0.");
+  if(num("tOp")<=num("tAmb")){E.push("La T. de proceso debe ser mayor que la T. ambiente.");bad.push("tOp");bad.push("tAmb");}
+  if(S.clase==="A") err("solv",pos("solv"),"Clase A: el solvente evaporado debe ser mayor que 0 L/hr (o cambia a Clase B).");
+  // Paso 3 — ventilación y panel
+  err("cambios",num("cambios")>=1,"Cambios de aire: deben ser ≥ 1 por minuto.");
+  err("extPct",nn("extPct"),"Extractor %: no puede ser negativo.");
+  err("esp",num("esp")>=2,"Espesor de panel: debe ser ≥ 2 pulgadas.");
+  err("kIns",pos("kIns"),"k del aislante: debe ser mayor que 0.");
+  err("puentes",num("puentes")>=1,"Factor de puentes térmicos: debe ser ≥ 1.");
+  err("merma",nn("merma"),"Merma de material: no puede ser negativa.");
+  // Paso 4 — quemador y caja
+  const eff=num("eff"); err("eff",eff>=40&&eff<=100,"Calor disponible: entre 40 y 100%.");
+  err("fs",num("fs")>=1,"Factor de seguridad: debe ser ≥ 1.");
+  err("exAir",nn("exAir"),"Exceso de aire: no puede ser negativo.");
+  err("flama",pos("flama"),"Largo de flama: debe ser mayor que 0.");
+  err("mezcla",nn("mezcla"),"Zona de mezcla: no puede ser negativa.");
+  err("vBox",num("vBox")>0,"Velocidad en caja: debe ser mayor que 0.");
+  err("vPlen",num("vPlen")>0,"Velocidad en plenum: debe ser mayor que 0.");
+  err("hrrMax",pos("hrrMax"),"Liberación máxima de calor: debe ser mayor que 0.");
+  // Paso 5
+  err("serv",nn("serv"),"Servicio alrededor: no puede ser negativo.");
+  // ---- Avisos (no bloquean) ----
+  if(r.cam.hrr>r.cam.hrrMax) W.push(`Liberación de calor en la caja ${fmt(r.cam.hrr)} > máx ${fmt(r.cam.hrrMax)} BTU/hr·ft³: alargar la caja o bajar la velocidad.`);
+  if(!r.lat && (r.cam.camW>r.We||r.cam.camL>r.Le)) W.push("La caja de combustión es más grande que el techo del horno: considerar lateral o dos cajas.");
+  if(S.clase==="A" && r.solvLh>0 && r.extRige!=="solvente") W.push("Clase A: la ventilación por % supera a la de solventes; queda del lado seguro.");
+  if(r.tOp>=300) W.push("Arriba de 300 °C revisar k del aislante, espesor y forro interior (galvanizado no aplica; usar aluminizado o inoxidable).");
+  if(num("cambios")>12) W.push("Más de 12 cambios/min: recirculador y caja muy grandes; confirmar el criterio.");
+  if(Math.max(r.H,r.W,r.L)>6) W.push("Alguna medida interior supera 6 m: confirmar transporte, montaje en sitio y número de módulos.");
+  return {E,W,bad};
+}
+let current=null;
+function render(){
+  syncUI();
+  const r=calc(); current=r;
+  const diff=r.qOld>0?(r.Qdis/r.qOld-1)*100:0;
+  const pill=`<span class="pill ${diff<0?'down':'up'}">${diff<0?'▼':'▲'} ${fmt(Math.abs(diff),0)}% vs fórmula anterior (${fmt(r.qOld)})</span>`;
+
+  $("resultGrid").innerHTML=
+    resCard("Capacidad de quemador",fmt(r.Qdis),"BTU/hr",
+      `${fmt(r.Qdis/1e6,2)} MMBTU/hr · bruto sin FS ${fmt(r.Qbruto)}`,true,
+      `<div>Suma del balance térmico neto ÷ calor disponible × factor de seguridad:</div>
+       <code>Q = ${fmt(r.Qnet)} ÷ ${r.eff} × ${r.fs}</code>
+       <div>El desglose de cada término está en la tabla de balance térmico.</div>`,pill)+
+    resCard("Recirculador",fmt(r.recirc),"CFM",`a ${fmt(r.tOp)} °C · ${r.cambios} cambios/min`,false,
+      `<code>Vol × cambios = ${fmt(r.volFt3,1)} ft³ × ${r.cambios}</code><div>Caudal real a temperatura de operación (ACFM).</div>`)+
+    resCard("Extractor",fmt(r.extACFM),"CFM",
+      `Rige: <b>${r.extRige==="solvente"?"ventilación de solventes":fmt(r.extPct*100)+"% del recirculador"}</b> · ${fmt(r.extSCFM)} SCFM`,false,
+      `<div>Se toma el mayor de:</div>
+       <code>${fmt(r.extPct*100)}% × ${fmt(r.recirc)} = ${fmt(r.extPctCFM)} CFM</code>
+       ${S.clase==="A"?`<code>${fmt(r.solvLh,1)} L/hr = ${fmt(r.galh,2)} gal/hr × 10,000 ÷ 60 = ${fmt(r.scfmSolv)} SCFM → ${fmt(r.acfmSolv)} CFM a ${fmt(r.tOp)} °C</code>`:`<div>Clase B: sin requisito por solventes.</div>`}`)+
+    resCard("Consumo de combustible",fmt(r.cons.v,1),r.cons.u,`${r.F.n} · ${r.cons.d}`,false,
+      `<div>Al consumo de diseño (${fmt(r.Qdis)} BTU/hr). Aire de combustión: <b>${fmt(r.aireComb)} SCFM</b> con ${fmt(num("exAir"))}% de exceso.</div>`)+
+    resCard("Purga NFPA 86",fmt(r.purgaMin,1),"min",`${fmt(r.purgaFt3)} ft³ = 4 × (horno + caja + ductos)`,false,
+      `<code>4 × (${fmt(r.volFt3)} + ${fmt(r.cam.volFt3,1)} + ${fmt(r.ductVolFt3,1)}) = ${fmt(r.purgaFt3)} ft³</code>
+       <div>Tiempo con el extractor a ${fmt(r.extACFM)} CFM.</div>`)+
+    resCard("Huella requerida",fmt(r.footW*r.footL,1),"m²",`${fmt(r.footW,2)} × ${fmt(r.footL,2)} m con servicio y puertas`,false,
+      `<div>Equipo ${fmt(r.eqW,2)} × ${fmt(r.eqL,2)} m (incluye quemador y tren que sobresalen ${QUEM_LEN} m)
+       + ${fmt(r.serv,1)} m de servicio por lado + ${fmt(r.swing,2)} m de abatimiento de puerta al frente.</div>`);
+
+  $("burnerNote").innerHTML=`<b>Selección:</b> quemador ≥ <b>${fmt(r.Qdis)} BTU/hr</b>, aire de combustión <b>${fmt(r.aireComb)} SCFM</b>, recirculador <b>${fmt(r.recirc)} CFM a ${fmt(r.tOp)} °C</b>, extractor <b>${fmt(r.extACFM)} CFM</b>. Sostenimiento estimado: ${fmt(r.Qhold/r.eff)} BTU/hr (${fmt(r.Qhold/r.eff/r.Qbruto*100,0)}% del bruto).`;
+
+  // ---- Balance ----
+  const rows=[
+    ["Carga",`${fmt(r.peso)} kg × Cp ${r.cp} × ΔT ${fmt(r.dTF)} °F ÷ ${r.tHr} hr`,r.Q.carga],
+    ["Carros / racks",`${fmt(r.pesoRack)} kg de acero × 0.12 × ΔT ÷ ${r.tHr} hr`,r.Q.rack],
+    ["Estructura del horno",`forro interior ${fmt(r.mSkinInt)} kg + aislante ${fmt(r.mIns)} kg (a media temperatura)`,r.Q.estr],
+    ["Pérdidas por paredes",`U ${fmt(r.U,3)} × ${fmt(r.meanArea*FT2_M2)} ft² × ΔT × ${num("puentes")} por puentes térmicos`,r.Q.pared],
+    ...(r.pisoAisl?[]:[["Piso sin aislar",`U 0.25 × ${fmt(r.L*r.W*FT2_M2)} ft² × ΔT`,r.Q.piso]]),
+    ["Aire de extracción",`1.08 × ${fmt(r.extSCFM)} SCFM × ΔT ${fmt(r.dTF)} °F`,r.Q.ext],
+  ];
+  const mx=Math.max(...rows.map(x=>x[2]),1);
+  $("balance").innerHTML=`<tr><th>Concepto</th><th>Base</th><th class="n">BTU/hr</th><th class="n">%</th><th></th></tr>`+
+    rows.map(x=>`<tr><td><b>${x[0]}</b></td><td><small>${x[1]}</small></td><td class="n">${fmt(x[2])}</td><td class="n">${fmt(x[2]/r.Qnet*100,0)}%</td><td style="width:90px"><div class="meter"><i style="width:${x[2]/mx*100}%"></i></div></td></tr>`).join("")+
+    `<tr class="sub"><td>Neto al proceso</td><td></td><td class="n">${fmt(r.Qnet)}</td><td></td><td></td></tr>
+     <tr><td>÷ Calor disponible</td><td><small>${fmt(r.eff*100)}% · pérdidas de combustión</small></td><td class="n">${fmt(r.Qbruto)}</td><td></td><td></td></tr>
+     <tr class="tot"><td>× Factor de seguridad ${r.fs}</td><td><small>Capacidad de diseño del quemador</small></td><td class="n">${fmt(r.Qdis)}</td><td></td><td></td></tr>`;
+  $("balNote").innerHTML=`<b>Fórmula anterior:</b> ${fmt(r.qOld)} BTU/hr. La diferencia viene de calentar desde la temperatura ambiente en vez de 32 °F, de calcular el aire por lo que sale en el extractor y de sumar estructura, racks, paredes y eficiencia. El tiempo de calentamiento ahora sí afecta el resultado: el quemador se dimensiona para el calentamiento, que es el pico.`;
+
+  // ---- Interior resultante en el Paso 1 (ligado a la carga) ----
+  const fitTxt=r.fits?`<span class="ok">✓ la carga cabe</span>`:`<span class="no">✗ la carga NO cabe</span>`;
+  $("step1out").innerHTML=S.modo==="carga"
+    ? `Horno interior calculado desde la carga: <b>${fmt(r.H,2)} × ${fmt(r.W,2)} × ${fmt(r.L,2)} m</b> (al × an × la) · plenum ${fmt(r.p,2)} m · ${fitTxt}`
+    : `Carga ${fmt(r.loadH,2)}×${fmt(r.loadW,2)}×${fmt(r.loadL,2)} m en interior ${fmt(r.H,2)}×${fmt(r.W,2)}×${fmt(r.L,2)} m (al×an×la) · ${fitTxt}`;
+
+  // ---- Validación: errores (bloquean) y avisos (revisar) ----
+  const v=validate(r);
+  ALLIDS.forEach(id=>{const el=$(id);if(el)el.classList.remove("bad");});
+  v.bad.forEach(id=>{const el=$(id);if(el)el.classList.add("bad");});
+  const eb=$("err");
+  eb.className="errbox"+(v.E.length?" show":"");
+  eb.innerHTML=v.E.length?`<b>⛔ Corrige estos datos (${v.E.length}):</b><ul>${v.E.map(m=>`<li>${m}</li>`).join("")}</ul>`:"";
+  const w=$("warn");
+  w.className="warnbox"+(v.W.length?" show":"");
+  w.innerHTML=v.W.length?`<b>⚠ Revisar:</b><ul>${v.W.map(m=>`<li>${m}</li>`).join("")}</ul>`:"";
+
+  // ---- Dimensiones ----
+  $("dims").innerHTML=
+    `<div>Interior (al × an × la)<b>${fmt(r.H,2)} × ${fmt(r.W,2)} × ${fmt(r.L,2)} m</b></div>
+     <div>Exterior gabinete<b>${fmt(r.He,2)} × ${fmt(r.We,2)} × ${fmt(r.Le,2)} m</b></div>
+     <div>Equipo completo (al × an × la)<b>${fmt(r.eqH,2)} × ${fmt(r.eqW,2)} × ${fmt(r.eqL,2)} m</b></div>
+     <div>Plenum ${r.horiz?"lateral (suministro + retorno)":"2 laterales + succión en techo"}<b>${fmt(r.p,2)} m de fondo</b></div>
+     <div>Carga acomodada<b>${r.nL} × ${r.nW} carros · ${fmt(r.loadL,2)} × ${fmt(r.loadW,2)} m</b></div>
+     <div>Volumen de cámara<b>${fmt(r.volM3,2)} m³ · ${fmt(r.volFt3)} ft³</b></div>`;
+
+  // ---- Materiales gabinete ----
+  $("matBov").innerHTML=
+    `<tr><th>Material</th><th class="n">Área / base</th><th class="n">Cantidad</th><th>Unidad</th></tr>
+     <tr><td>Lámina galvanizada Cal 18, 3×10 · piel interior</td><td class="n">${fmt(r.intArea,1)} m²</td><td class="n"><span class="q">${fmt(Math.ceil(r.galvInt))}</span></td><td>hojas</td></tr>
+     <tr><td>Lámina galvanizada Cal 18, 3×10 · piel exterior</td><td class="n">${fmt(r.extArea,1)} m²</td><td class="n"><span class="q">${fmt(Math.ceil(r.galvExt))}</span></td><td>hojas</td></tr>
+     <tr><td>Placa lana mineral 24"×48"×3" · ${r.capas} capa(s) para ${num("esp")}"</td><td class="n">${fmt(r.meanArea,1)} m²</td><td class="n"><span class="q">${fmt(Math.ceil(r.lana))}</span></td><td>placas</td></tr>
+     <tr><td>PTR 4×4 Cal 10 · ${r.nF} marcos a ≤1.2 m + 4 largueros</td><td class="n">${fmt(r.Le,2)} m largo</td><td class="n"><span class="q">${fmt(r.ptrM,1)}</span></td><td>m lineales</td></tr>
+     <tr class="sub"><td>Peso estimado del equipo (gabinete + estructura + caja)</td><td></td><td class="n">${fmt(r.pesoHorno)}</td><td>kg</td></tr>`+
+    `<tr><td colspan="4"><small>Incluye ${fmt(num("merma"))}% de merma. ${r.pisoAisl?"Piso aislado (6 caras).":"Piso sin aislar: 5 caras."} Hoja 3×10 con 2.7 ft útiles por dobleces de ensamble.</small></td></tr>`;
+
+  // ---- Caja de combustión ----
+  const c=r.cam;
+  $("matCam").innerHTML=
+    `<tr><th>Concepto</th><th class="n">Valor</th><th>Unidad</th></tr>
+     <tr><td>Sección de paso = recirculador ÷ velocidad (${fmt(c.vBox)} ft/min)</td><td class="n">${fmt(c.aBoxFt2,2)} / ${fmt(c.aBoxM2,3)}</td><td>ft² / m²</td></tr>
+     <tr><td>Largo = flama ${fmt(num("flama"),2)} + mezcla ${fmt(num("mezcla"),2)}</td><td class="n">${fmt(c.cl,2)}</td><td>m</td></tr>
+     <tr><td>Dimensiones interiores (ancho × alto × largo)</td><td class="n"><span class="q">${fmt(c.cw,2)} × ${fmt(c.ch,2)} × ${fmt(c.cl,2)}</span></td><td>m</td></tr>
+     <tr><td>Dimensiones exteriores con 4" de fibra</td><td class="n">${fmt(c.camW,2)} × ${fmt(c.camH,2)} × ${fmt(c.camL,2)}</td><td>m</td></tr>
+     <tr><td>Velocidad real con medidas redondeadas</td><td class="n">${fmt(c.vReal)}</td><td>ft/min</td></tr>
+     <tr><td>Liberación de calor (verificación, máx ${fmt(c.hrrMax)})</td><td class="n" style="color:${c.hrr>c.hrrMax?'var(--brand)':'var(--ok)'}">${fmt(c.hrr)}</td><td>BTU/hr·ft³</td></tr>
+     <tr><td>Lámina inoxidable Cal 16, 4×10 · forro interior</td><td class="n"><span class="q">${fmt(Math.ceil(c.inox))}</span></td><td>hojas</td></tr>
+     <tr><td>Lámina galvanizada Cal 16, 4×10 · forro exterior</td><td class="n"><span class="q">${fmt(Math.ceil(c.galv))}</span></td><td>hojas</td></tr>
+     <tr><td>Rollo fibra cerámica 24"×300"×2" · 2 capas (4")</td><td class="n"><span class="q">${fmt(Math.ceil(c.fibra))}</span></td><td>rollos</td></tr>`;
+
+  $("nfpaNote").innerHTML=`<b>NFPA 86.</b> Purga previa a la ignición de <b>4 cambios</b> del volumen de horno + caja + ductos (${fmt(r.purgaFt3)} ft³, ≈ ${fmt(r.purgaMin,1)} min). `+
+    (S.clase==="A"
+      ? `Clase A: ventilación de seguridad por solvente (${fmt(r.scfmSolv)} SCFM) y venteo de deflagración aprox. <b>${fmt(r.venteoFt2,1)} ft² (${fmt(r.venteoM2,2)} m²)</b> por regla práctica de 1 ft² / 15 ft³; diseño final con NFPA 68.`
+      : `Clase B: sin solventes; si el proceso libera volátiles, cambiar a Clase A.`)+
+    ` Supervisión de flama, interlock de flujo de aire en recirculador y extractor, y tren de válvulas según la capacidad del quemador.`;
+
+  // resúmenes de cada paso
+  const mat=MATERIALES[+$("material").value].n.split(" (")[0];
+  $("sum1").textContent=`${fmt(r.H,2)} × ${fmt(r.W,2)} × ${fmt(r.L,2)} m int · ${r.nL*r.nW} pza(s) ${r.shape==="cyl"?"cilíndricas":"prismáticas"} · flujo ${S.flujo}`;
+  $("sum2").textContent=`${fmt(r.peso)} kg ${mat} · ${fmt(r.tOp)} °C en ${fmt(r.tHr,2)} h · Clase ${S.clase}`;
+  $("sum3").textContent=`${r.cambios} cambios/min · panel ${num("esp")}" · piso ${r.pisoAisl?"aislado":"sin aislar"}`;
+  $("sum4").textContent=`${r.F.n} · caja ${S.camPos} · FS ${r.fs}`;
+  $("sum5").textContent=`${r.puertas===2?"puerta doble":"puerta sencilla"} · servicio ${fmt(r.serv,1)} m`;
+  drawPlan(r); drawCorte(r); draw3D();
+}
+
+function syncUI(){
+  S.camPos=$("camPosSel").value;
+  $("manualBox").hidden=S.modo!=="manual";
+  $("solvBox").hidden=S.clase!=="A";
+  $("prismBox").hidden=S.shape!=="prism";
+  $("cylBox").hidden=S.shape!=="cyl";
+  $("orientHint").textContent=S.orient==="h"
+    ? "Acostada: el eje va hacia el fondo del horno (rotores, flechas, ejes)."
+    : "Parada: el eje es vertical (bobinas, anillos, estatores de pie).";
+  $("flujoHint").textContent=S.flujo==="horizontal"
+    ? "Suministro por un plenum lateral, cruza la carga y regresa por el plenum opuesto. Bueno para carros altos."
+    : "Descarga por los dos plenums laterales, el aire sube a través de la carga y se succiona por el plenum de techo hacia la caja. Bueno para cargas anchas o en charolas.";
+}
+
+/* ======================= PLANTA ======================= */
+function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function drawPlan(r){
+  const VW=760,VH=480,pad=46;
+  const C={ac:cssVar('--accent'),ink:cssVar('--ink'),mut:cssVar('--muted'),ok:cssVar('--ok'),br:cssVar('--brand'),ld:cssVar('--load'),ldd:cssVar('--load-d'),ln:cssVar('--line'),pn:cssVar('--panel')};
+  // mundo: x = ancho (0..eqW), y = largo, 0 = fondo; quemador sobresale hacia y<0
+  const wx0=-r.serv, wx1=r.eqW+r.serv;
+  const wy0=-QUEM_LEN-r.serv, wy1=Math.max(r.Le,r.cam.camL)+r.swing+r.serv;
+  const sc=Math.min((VW-2*pad)/(wx1-wx0),(VH-2*pad-24)/(wy1-wy0));
+  const ox=(VW-(wx1-wx0)*sc)/2-wx0*sc, oy=pad+20+(VH-2*pad-24-(wy1-wy0)*sc)/2-wy0*sc;
+  const X=x=>ox+x*sc, Y=y=>oy+y*sc;
+  const rect=(x,y,w,h,attrs)=>`<rect x="${X(x)}" y="${Y(y)}" width="${w*sc}" height="${h*sc}" ${attrs}/>`;
+  let s=`<defs>
+    <pattern id="hatchP" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="${C.ac}" stroke-width="2" stroke-opacity=".45"/></pattern>
+    <marker id="aO" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="${C.ok}"/></marker>
+    <marker id="aA" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="${C.ac}"/></marker>
+    <marker id="aM" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 Z" fill="${C.mut}"/></marker></defs>`;
+  s+=`<text x="${VW/2}" y="22" text-anchor="middle" font-size="12.5" font-weight="800" fill="${C.mut}">Área requerida ${fmt(r.footW,2)} × ${fmt(r.footL,2)} m = ${fmt(r.footW*r.footL,1)} m²</text>`;
+  // zona de servicio
+  s+=rect(wx0,wy0,wx1-wx0,wy1-wy0,`fill="none" stroke="${C.mut}" stroke-dasharray="6 5" stroke-width="1.2" rx="6"`);
+  s+=`<text x="${X(wx0)+8}" y="${Y(wy0)+15}" font-size="10.5" font-weight="700" fill="${C.mut}">Zona de servicio ${fmt(r.serv,1)} m</text>`;
+  // gabinete exterior e interior
+  s+=rect(0,0,r.We,r.Le,`fill="${C.pn}" stroke="${C.ink}" stroke-width="2" rx="3"`);
+  s+=rect(r.t,r.t,r.W,r.L,`fill="${C.ac}" fill-opacity=".06" stroke="${C.ac}" stroke-width="1.2"`);
+  // plenums (dos laterales en ambos patrones)
+  const ix=r.t, iy=r.t;
+  s+=rect(ix,iy,r.p,r.L,`fill="url(#hatchP)" stroke="${C.ac}" stroke-width="1"`);
+  s+=rect(ix+r.W-r.p,iy,r.p,r.L,`fill="url(#hatchP)" stroke="${C.ac}" stroke-width="1"`);
+  // carga
+  const zoneX=ix+r.p+r.holg, zoneW=r.W-2*r.p-2*r.holg;
+  const zoneY=iy+r.holg, zoneL=r.L-2*r.holg;
+  const lx0=zoneX+Math.max(0,(zoneW-r.loadW)/2), ly0=zoneY+Math.max(0,(zoneL-r.loadL)/2);
+  const pPlan=(x,y)=>{
+    if(r.shape==="cyl"&&r.orient==="v")
+      return `<circle cx="${X(x+r.cW/2)}" cy="${Y(y+r.cL/2)}" r="${r.cW/2*sc}" fill="${C.ld}" fill-opacity=".6" stroke="${C.ldd}" stroke-width="1.3"/>`;
+    const rx=r.shape==="cyl"?r.cW/2*sc:2;   // acostada: barra con extremos redondeados
+    return rect(x,y,r.cW,r.cL,`fill="${C.ld}" fill-opacity=".6" stroke="${C.ldd}" stroke-width="1.3" rx="${rx}"`);
+  };
+  for(let i=0;i<r.nW;i++)for(let j=0;j<r.nL;j++){
+    s+=pPlan(lx0+i*(r.cW+r.sep), ly0+j*(r.cL+r.sep));
+  }
+  s+=`<text x="${X(lx0+r.loadW/2)}" y="${Y(ly0+r.loadL/2)}" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="800" fill="${C.ink}">${r.nL*r.nW} pza(s) · ${fmt(r.peso)} kg</text>`;
+  const xLi=ix+r.p+0.05, xRi=ix+r.W-r.p-0.05;
+  if(r.horiz){
+    const supL=!r.lat;
+    const xa=supL?xLi:xRi, xb=supL?xRi:xLi;
+    [0.25,0.75].forEach(f=>{const y=iy+r.L*f;
+      s+=`<line x1="${X(xa)}" y1="${Y(y)}" x2="${X(xb)}" y2="${Y(y)}" stroke="${C.ok}" stroke-width="2.5" marker-end="url(#aO)" stroke-opacity=".85"/>`;});
+  } else {
+    const d=Math.min(0.45,zoneW*0.3);
+    [0.25,0.75].forEach(f=>{const y=iy+r.L*f;
+      s+=`<line x1="${X(xLi)}" y1="${Y(y)}" x2="${X(xLi+d)}" y2="${Y(y)}" stroke="${C.ok}" stroke-width="2.5" marker-end="url(#aO)" stroke-opacity=".85"/>`;
+      s+=`<line x1="${X(xRi)}" y1="${Y(y)}" x2="${X(xRi-d)}" y2="${Y(y)}" stroke="${C.ok}" stroke-width="2.5" marker-end="url(#aO)" stroke-opacity=".85"/>`;});
+    s+=`<text x="${X(ix+r.W/2)}" y="${Y(iy+r.L)-8}" text-anchor="middle" font-size="10" font-weight="700" fill="${C.ac}">succión por techo ↑</text>`;
+  }
+  // caja de combustión
+  const c=r.cam;
+  let cx,cy,cwd,cln;
+  if(r.lat){ cx=r.We; cy=0; cwd=c.camW; cln=c.camL;
+    s+=rect(cx,cy,cwd,cln,`fill="${C.br}" fill-opacity=".9" stroke="${C.br}" rx="3"`);
+    s+=`<text x="${X(cx+cwd/2)}" y="${Y(cy+cln/2)}" text-anchor="middle" dominant-baseline="middle" font-size="10.5" font-weight="800" fill="#fff" transform="rotate(90 ${X(cx+cwd/2)} ${Y(cy+cln/2)})">Caja ${fmt(c.cw,2)}×${fmt(c.cl,2)} m</text>`;
+  } else { cwd=c.camW; cln=c.camL; cx=(r.We-cwd)/2; cy=0;
+    s+=rect(cx,cy,cwd,cln,`fill="${C.br}" fill-opacity=".16" stroke="${C.br}" stroke-width="2" stroke-dasharray="7 4" rx="3"`);
+    s+=`<line x1="${X(cx+cwd)}" y1="${Y(cy+cln*0.5)}" x2="${X(r.We)+14}" y2="${Y(cy+cln*0.5)}" stroke="${C.br}" stroke-width="1"/>`;
+    s+=`<text x="${X(r.We)+18}" y="${Y(cy+cln*0.5)}" dominant-baseline="middle" font-size="10.5" font-weight="800" fill="${C.br}">Caja en techo ${fmt(c.cw,2)}×${fmt(c.cl,2)} m</text>`;
+  }
+  // quemador + tren (sobresale por atrás)
+  const bW=Math.min(0.45,cwd*0.6);
+  s+=rect(cx+cwd/2-bW/2,-QUEM_LEN,bW,QUEM_LEN,`fill="${C.ink}" fill-opacity=".75" rx="2"`);
+  s+=`<text x="${X(cx+cwd/2)+bW*sc/2+6}" y="${Y(-QUEM_LEN/2)}" dominant-baseline="middle" font-size="10.5" font-weight="700" fill="${C.ink}">Quemador + tren</text>`;
+  // puertas (abatimiento)
+  const leaf=r.We/r.puertas, yF=r.Le;
+  for(let k=0;k<r.puertas;k++){
+    const hingeLeft=(k===0);
+    const hx=hingeLeft?k*leaf:(k+1)*leaf;
+    const ex=hingeLeft?hx+leaf:hx-leaf;
+    s+=`<line x1="${X(hx)}" y1="${Y(yF)}" x2="${X(hx)}" y2="${Y(yF+leaf)}" stroke="${C.mut}" stroke-width="1.5"/>`;
+    s+=`<path d="M ${X(hx)} ${Y(yF+leaf)} A ${leaf*sc} ${leaf*sc} 0 0 ${hingeLeft?0:1} ${X(ex)} ${Y(yF)}" fill="none" stroke="${C.mut}" stroke-dasharray="4 3"/>`;
+  }
+  s+=`<text x="${X(r.We/2)}" y="${Y(yF)+14}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${C.mut}">FRENTE · PUERTAS</text>`;
+  // cotas
+  const yb=Y(wy1)+16;
+  s+=`<line x1="${X(0)}" y1="${yb-8}" x2="${X(r.We)}" y2="${yb-8}" stroke="${C.mut}" marker-start="url(#aM)" marker-end="url(#aM)"/>`;
+  s+=`<text x="${X(r.We/2)}" y="${yb+6}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${C.ink}">${fmt(r.We,2)} m ext · ${fmt(r.W,2)} int</text>`;
+  const xl=X(wx0)-12;
+  s+=`<line x1="${xl}" y1="${Y(0)}" x2="${xl}" y2="${Y(r.Le)}" stroke="${C.mut}" marker-start="url(#aM)" marker-end="url(#aM)"/>`;
+  s+=`<text x="${xl-6}" y="${Y(r.Le/2)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${C.ink}" transform="rotate(-90 ${xl-6} ${Y(r.Le/2)})">${fmt(r.Le,2)} m ext · ${fmt(r.L,2)} int</text>`;
+  $("plan").innerHTML=s;
+}
+
+/* ======================= CORTE FRONTAL ======================= */
+function drawCorte(r){
+  const VW=760,VH=480,pad=46;
+  const C={ac:cssVar('--accent'),ink:cssVar('--ink'),mut:cssVar('--muted'),ok:cssVar('--ok'),br:cssVar('--brand'),ld:cssVar('--load'),ldd:cssVar('--load-d'),pn:cssVar('--panel')};
+  const c=r.cam;
+  // mundo: x = ancho, y = altura (0 = piso)
+  const wx0=-0.3, wx1=r.We+(r.lat?c.camW+0.3:0.3);
+  const topY=r.lat?Math.max(r.He,c.camH)+0.4:r.He+c.camH+0.9;
+  const wy0=-0.25, wy1=topY;
+  const sc=Math.min((VW-2*pad)/(wx1-wx0),(VH-2*pad-24)/(wy1-wy0));
+  const ox=(VW-(wx1-wx0)*sc)/2-wx0*sc, oy=VH-pad-(VH-2*pad-24-(wy1-wy0)*sc)/2+wy0*sc;
+  const X=x=>ox+x*sc, Y=y=>oy-y*sc;
+  const rect=(x,y,w,h,a)=>`<rect x="${X(x)}" y="${Y(y+h)}" width="${w*sc}" height="${h*sc}" ${a}/>`;
+  const arrow=(pts,col,mk,dash)=>`<polyline points="${pts.map(p=>X(p[0])+","+Y(p[1])).join(" ")}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" ${dash?'stroke-dasharray="6 4"':''} marker-end="url(#${mk})"/>`;
+  let s=`<defs>
+    <pattern id="hatchC" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="${C.ac}" stroke-width="2" stroke-opacity=".45"/></pattern>
+    <marker id="cO" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="${C.ok}"/></marker>
+    <marker id="cA" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="${C.ac}"/></marker></defs>`;
+  s+=`<text x="${VW/2}" y="22" text-anchor="middle" font-size="12.5" font-weight="800" fill="${C.mut}">Flujo ${r.horiz?"horizontal":"vertical"} · ${fmt(r.recirc)} CFM recirculados</text>`;
+  s+=`<line x1="${X(wx0)}" y1="${Y(0)}" x2="${X(wx1)}" y2="${Y(0)}" stroke="${C.mut}" stroke-width="2"/>`;
+  // gabinete
+  s+=rect(0,0,r.We,r.He,`fill="${C.pn}" stroke="${C.ink}" stroke-width="2"`);
+  const ix=r.t, iy=r.pisoAisl?r.t:0, iW=r.W, iH=r.H, iTop=iy+iH;
+  s+=rect(ix,iy,iW,iH,`fill="${C.ac}" fill-opacity=".06" stroke="${C.ac}" stroke-width="1.2"`);
+  // plenums
+  let supX, retX;
+  if(r.horiz){
+    const supRight=r.lat;
+    supX=supRight?ix+iW-r.p:ix; retX=supRight?ix:ix+iW-r.p;
+    s+=rect(supX,iy,r.p,iH,`fill="url(#hatchC)" stroke="${C.ac}"`);
+    s+=rect(retX,iy,r.p,iH,`fill="url(#hatchC)" stroke="${C.ac}"`);
+  } else {
+    s+=rect(ix,iy,r.p,iH-r.p,`fill="url(#hatchC)" stroke="${C.ac}"`);
+    s+=rect(ix+iW-r.p,iy,r.p,iH-r.p,`fill="url(#hatchC)" stroke="${C.ac}"`);
+    s+=rect(ix,iTop-r.p,iW,r.p,`fill="url(#hatchC)" stroke="${C.ac}"`);
+  }
+  // carros
+  const zoneX=ix+r.p+r.holg, zoneW=iW-2*r.p-2*r.holg;
+  const lx0=zoneX+Math.max(0,(zoneW-r.loadW)/2);
+  const pCorte=(x)=>{
+    if(r.shape==="cyl"&&r.orient==="h")   // acostada: se ve la sección circular
+      return `<circle cx="${X(x+r.cW/2)}" cy="${Y(iy+r.cH/2)}" r="${r.cW/2*sc}" fill="${C.ld}" fill-opacity=".6" stroke="${C.ldd}" stroke-width="1.3"/>`;
+    const rx=r.shape==="cyl"?Math.min(r.cW/2,r.cH/2)*sc:0;   // parada: cápsula
+    return rect(x,iy,r.cW,r.cH,`fill="${C.ld}" fill-opacity=".6" stroke="${C.ldd}" stroke-width="1.3" rx="${rx}"`);
+  };
+  for(let i=0;i<r.nW;i++){
+    s+=pCorte(lx0+i*(r.cW+r.sep));
+  }
+  // caja
+  let bx,by;
+  if(r.lat){ bx=r.We; by=Math.max(0.15,r.He-c.camH-0.1); }
+  else { bx=(r.We-c.camW)/2; by=r.He; }
+  s+=rect(bx,by,c.camW,c.camH,`fill="${C.br}" fill-opacity=".9" stroke="${C.br}"`);
+  s+=`<circle cx="${X(bx+c.camW/2)}" cy="${Y(by+c.camH/2)}" r="${Math.max(6,Math.min(c.camW,c.camH)*sc*0.22)}" fill="${C.ink}" stroke="#fff" stroke-width="1.5"/>`;
+  s+=`<text x="${X(bx+c.camW/2)}" y="${Y(by+c.camH)-6}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${C.br}">Caja + quemador</text>`;
+  if(!r.lat){ // chimenea
+    const stx=bx+c.camW*0.8;
+    s+=rect(stx-0.06,by+c.camH,0.12,0.8,`fill="${C.mut}" fill-opacity=".7"`);
+    s+=`<text x="${X(stx)+10}" y="${Y(by+c.camH+0.6)}" font-size="10.5" font-weight="700" fill="${C.mut}">Extractor ${fmt(r.extACFM)} CFM</text>`;
+  }
+  // flechas de flujo
+  const mid=v=>v+r.p/2;
+  const cxm=bx+c.camW/2, bTop=by+c.camH;
+  if(r.horiz){
+    const sx=mid(supX), rx=mid(retX);
+    if(!r.lat){
+      s+=arrow([[cxm-c.camW*0.2,by+c.camH*0.3],[cxm-c.camW*0.2,by-0.05],[sx,by-0.05],[sx,iy+0.25]],C.ok,"cO");
+      s+=arrow([[rx,iy+0.25],[rx,by-0.12],[cxm+c.camW*0.2,by-0.12],[cxm+c.camW*0.2,by+c.camH*0.3]],C.ac,"cA",true);
+    } else {
+      s+=arrow([[bx+0.05,by+c.camH*0.3],[sx,by+c.camH*0.3],[sx,iy+0.25]],C.ok,"cO");
+      s+=arrow([[rx,iy+0.25],[rx,iTop-0.1],[bx-0.02,iTop-0.1]],C.ac,"cA",true);
+    }
+    const x1=supX<retX?supX+r.p+0.04:supX-0.04, x2=supX<retX?retX-0.04:retX+r.p+0.04;
+    [0.3,0.6,0.85].forEach(f=>{if(f*iH<r.cH+0.1||f<0.9){const y=iy+iH*f;
+      s+=`<line x1="${X(x1)}" y1="${Y(y)}" x2="${X(x2)}" y2="${Y(y)}" stroke="${C.ok}" stroke-width="2" stroke-opacity=".75" marker-end="url(#cO)"/>`;}});
+  } else {
+    // Vertical: descarga por los dos laterales, sube por la carga y se succiona por el techo
+    const lm=ix+r.p/2, rm=ix+iW-r.p/2, band=r.He-r.t/2;
+    if(!r.lat){
+      s+=arrow([[cxm-c.camW*0.25,by+c.camH*0.3],[cxm-c.camW*0.25,band],[lm,band],[lm,iy+0.25]],C.ok,"cO");
+      s+=arrow([[cxm-c.camW*0.15,by+c.camH*0.3],[cxm-c.camW*0.15,band+0.02],[rm,band+0.02],[rm,iy+0.25]],C.ok,"cO");
+      s+=arrow([[cxm+c.camW*0.25,iTop-r.p/2],[cxm+c.camW*0.25,by+c.camH*0.3]],C.ac,"cA",true);
+    } else {
+      s+=arrow([[bx+0.05,by+c.camH*0.25],[rm,by+c.camH*0.25],[rm,iy+0.25]],C.ok,"cO");
+      s+=arrow([[bx+0.05,band],[lm,band],[lm,iy+0.25]],C.ok,"cO");
+      s+=arrow([[ix+iW*0.25,iTop-r.p/2],[bx+0.05,iTop-r.p/2]],C.ac,"cA",true);
+    }
+    const dIn=Math.min(0.35,zoneW*0.25);
+    [0.15,0.45].forEach(f=>{const y=iy+Math.max(0.15,(iH-r.p)*f);
+      s+=`<line x1="${X(ix+r.p+0.03)}" y1="${Y(y)}" x2="${X(ix+r.p+0.03+dIn)}" y2="${Y(y)}" stroke="${C.ok}" stroke-width="2" stroke-opacity=".8" marker-end="url(#cO)"/>`;
+      s+=`<line x1="${X(ix+iW-r.p-0.03)}" y1="${Y(y)}" x2="${X(ix+iW-r.p-0.03-dIn)}" y2="${Y(y)}" stroke="${C.ok}" stroke-width="2" stroke-opacity=".8" marker-end="url(#cO)"/>`;});
+    const n=Math.max(2,r.nW+1);
+    for(let i=0;i<n;i++){const x=zoneX+zoneW*(i+0.5)/n;
+      s+=`<line x1="${X(x)}" y1="${Y(iy+0.3)}" x2="${X(x)}" y2="${Y(iTop-r.p-0.03)}" stroke="${C.ac}" stroke-width="2" stroke-opacity=".75" marker-end="url(#cA)"/>`;}
+  }
+  // cotas
+  const xr=X(r.lat?wx1:r.We)+18;
+  s+=`<text x="${xr}" y="${Y(r.He/2)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${C.ink}" transform="rotate(-90 ${xr} ${Y(r.He/2)})">${fmt(r.He,2)} m ext · ${fmt(r.H,2)} int</text>`;
+  s+=`<text x="${X(r.We/2)}" y="${Y(0)+18}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${C.ink}">Ancho ${fmt(r.We,2)} m ext · plenum ${fmt(r.p,2)} m</text>`;
+  s+=`<text x="${VW/2}" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="${C.mut}">Altura total del equipo ≈ ${fmt(r.eqH,2)} m</text>`;
+  $("corte").innerHTML=s;
+}
+
+/* ======================= 3D ======================= */
+const cv=$("c3d"),ctx=cv.getContext("2d");
+let rotX=0.42,rotY=0.75,zoom=1,dragging=false,lx=0,ly=0,spin=false;
+function resizeCanvas(){const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw3D();}
+function rot(p){
+  const cY=Math.cos(rotY),sY=Math.sin(rotY);
+  const x1=p.x*cY-p.z*sY, z1=p.x*sY+p.z*cY, y1=p.y;
+  const cX=Math.cos(rotX),sX=Math.sin(rotX);
+  return {x:x1,y:y1*cX-z1*sX,z:y1*sX+z1*cX};
+}
+function hexToRgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function shade(hex,b){const[r,g,bl]=hexToRgb(hex);const f=x=>Math.max(0,Math.min(255,Math.round(x*b)));return `rgb(${f(r)},${f(g)},${f(bl)})`;}
+const LIGHT=(()=>{const v={x:-0.35,y:0.75,z:0.6};const m=Math.hypot(v.x,v.y,v.z);return {x:v.x/m,y:v.y/m,z:v.z/m};})();
+let SCENE=[];
+function addQuad(v,n,color,stroke){SCENE.push({v,n,color,stroke});}
+function addBox(x,y,z,dx,dy,dz,color,stroke){
+  const X=x+dx,Y=y+dy,Z=z+dz,V=(a,b,c)=>({x:a,y:b,z:c});
+  addQuad([V(x,y,Z),V(X,y,Z),V(X,Y,Z),V(x,Y,Z)],{x:0,y:0,z:1},color,stroke);
+  addQuad([V(X,y,z),V(x,y,z),V(x,Y,z),V(X,Y,z)],{x:0,y:0,z:-1},color,stroke);
+  addQuad([V(X,y,Z),V(X,y,z),V(X,Y,z),V(X,Y,Z)],{x:1,y:0,z:0},color,stroke);
+  addQuad([V(x,y,z),V(x,y,Z),V(x,Y,Z),V(x,Y,z)],{x:-1,y:0,z:0},color,stroke);
+  addQuad([V(x,Y,Z),V(X,Y,Z),V(X,Y,z),V(x,Y,z)],{x:0,y:1,z:0},color,stroke);
+  addQuad([V(x,y,z),V(X,y,z),V(X,y,Z),V(x,y,Z)],{x:0,y:-1,z:0},color,stroke);
+}
+function addCyl(cx,cy,cz,r,len,axis,color,stroke,seg){
+  seg=seg||16;const ring=[];
+  for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2;ring.push([Math.cos(a)*r,Math.sin(a)*r]);}
+  const pt=(c0,c1,al)=>axis==='y'?{x:cx+c0,y:cy+al,z:cz+c1}:axis==='x'?{x:cx+al,y:cy+c0,z:cz+c1}:{x:cx+c0,y:cy+c1,z:cz+al};
+  const h0=-len/2,h1=len/2;
+  for(let i=0;i<seg;i++){
+    const a=ring[i],b=ring[i+1];
+    const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+    let n=axis==='y'?{x:mx,y:0,z:my}:axis==='x'?{x:0,y:mx,z:my}:{x:mx,y:my,z:0};
+    const ml=Math.hypot(n.x,n.y,n.z)||1;n={x:n.x/ml,y:n.y/ml,z:n.z/ml};
+    addQuad([pt(a[0],a[1],h0),pt(b[0],b[1],h0),pt(b[0],b[1],h1),pt(a[0],a[1],h1)],n,color,stroke);
+  }
+  const capN=axis==='y'?{x:0,y:1,z:0}:axis==='x'?{x:1,y:0,z:0}:{x:0,y:0,z:1};
+  [h1,h0].forEach((hh,idx)=>{const vs=[];for(let i=0;i<seg;i++){const a=ring[i];vs.push(pt(a[0],a[1],hh));}
+    SCENE.push({v:vs,n:idx?{x:-capN.x,y:-capN.y,z:-capN.z}:capN,color,stroke});});
+}
+function buildFurnace(r){
+  SCENE=[];
+  const a=r.We,h=r.He,l=r.Le,c=r.cam;
+  const bx=-a/2,bz=-l/2;
+  const steel="#c3ccd6",door="#b3bcc7",dark="#3a434e",red="#C8102E",stackC="#8b94a0";
+  // zoclo y cuerpo (sobre piso)
+  addBox(bx-0.03,0,bz-0.03,a+0.06,0.08,l+0.06,dark,"#232931");
+  addBox(bx,0.08,bz,a,h-0.08,l,steel,"#8f99a5");
+  // puertas al frente (+z)
+  const dm=0.1,dy0=0.15,dyh=h-0.3,dz=bz+l,n=r.puertas,lw=(a-2*dm)/n;
+  for(let k=0;k<n;k++){
+    addBox(bx+dm+k*lw+0.01,dy0,dz-0.001,lw-0.02,dyh,0.05,door,"#7f8894");
+    const hx=n===2?(k===0?bx+dm+lw-0.08:bx+dm+lw+0.03):bx+dm+lw-0.1;
+    addBox(hx,dy0+dyh*0.42,dz+0.045,0.045,dyh*0.18,0.05,red,"#7a0b1c");
+  }
+  addBox(bx,h-0.14,dz-0.002,a,0.14,0.04,red,"#7a0b1c");
+  // caja de combustión: largo a lo largo del horno (z), arranca en el fondo
+  let X0,Y0,Z0,dx,dy,dz2;
+  if(!r.lat){ dx=c.camW; dy=c.camH; dz2=c.camL; X0=-dx/2; Y0=h; Z0=bz; }
+  else { dx=c.camW; dy=c.camH; dz2=c.camL; X0=a/2; Y0=Math.max(0.15,h-dy-0.1); Z0=bz; }
+  addBox(X0,Y0,Z0,dx,dy,dz2,red,"#7a0b1c");
+  // quemador por atrás (-z) + soplador de aire de combustión
+  const bcx=X0+dx/2,bcy=Y0+dy/2;
+  addCyl(bcx,bcy,Z0-0.25,0.11,0.5,'z',dark,"#20252b");
+  addBox(bcx-0.16,bcy-0.16,Z0-0.75,0.32,0.32,0.26,"#2b3238","#20252b");
+  // ventilador recirculador sobre la caja (motor vertical)
+  const fz=Z0+dz2*0.75;
+  addCyl(bcx,Y0+dy+0.12,fz,Math.min(0.28,dx*0.35),0.24,'y',"#565f6a","#3a424c");
+  addCyl(bcx,Y0+dy+0.4,fz,0.12,0.32,'y',dark,"#20252b");
+  // chimenea del extractor
+  const stX=r.lat?-a*0.25:X0+dx+0.25>a/2?X0-0.2:X0+dx+0.2;
+  addCyl(stX,h+0.45,bz+l*0.25,0.1,0.9,'y',stackC,"#5e6670");
+  addBox(stX-0.15,h+0.9,bz+l*0.25-0.15,0.3,0.06,0.3,dark,"#20252b");
+  return {a,h,l};
+}
+function draw3D(){
+  if(!current) return;
+  buildFurnace(current);
+  const w=cv.clientWidth,hC=cv.clientHeight; ctx.clearRect(0,0,w,hC);
+  const r=current, cx=w/2, cy=hC/2;
+  const span=Math.max(r.eqW,r.eqH,r.eqL)*1.65;
+  const scale=(Math.min(w,hC)/span)*zoom;
+  const cyOff=cy+(r.eqH*0.42)*scale;
+  const faces=SCENE.map(f=>{
+    const rv=f.v.map(p=>rot({x:p.x,y:p.y,z:p.z}));
+    const rn=rot(f.n);
+    const br=0.4+0.6*Math.max(0,rn.x*LIGHT.x+rn.y*LIGHT.y+rn.z*LIGHT.z);
+    return {pts:rv.map(p=>({X:cx+p.x*scale,Y:cyOff-p.y*scale})),avgZ:rv.reduce((s,p)=>s+p.z,0)/rv.length,fill:shade(f.color,br),stroke:f.stroke};
+  });
+  faces.sort((a,b)=>a.avgZ-b.avgZ);
+  ctx.save();ctx.globalAlpha=0.12;ctx.fillStyle="#000";ctx.beginPath();
+  ctx.ellipse(cx,cyOff,r.We*scale*0.65,r.Le*scale*0.25,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  faces.forEach(f=>{
+    ctx.beginPath();ctx.moveTo(f.pts[0].X,f.pts[0].Y);
+    for(let k=1;k<f.pts.length;k++)ctx.lineTo(f.pts[k].X,f.pts[k].Y);
+    ctx.closePath();ctx.fillStyle=f.fill;ctx.fill();
+    ctx.lineWidth=0.8;ctx.strokeStyle=f.stroke;ctx.globalAlpha=0.6;ctx.stroke();ctx.globalAlpha=1;
+  });
+  const a=r.We,h=r.He,l=r.Le;
+  const P=p=>{const rp=rot(p);return {X:cx+rp.x*scale,Y:cyOff-rp.y*scale};};
+  dimLabel(P({x:-a/2,y:0,z:l/2}),P({x:a/2,y:0,z:l/2}),a.toFixed(2)+" m");
+  dimLabel(P({x:a/2,y:0,z:l/2}),P({x:a/2,y:h,z:l/2}),h.toFixed(2)+" m");
+  dimLabel(P({x:a/2,y:0,z:l/2}),P({x:a/2,y:0,z:-l/2}),l.toFixed(2)+" m");
+}
+function dimLabel(pa,pb,text){
+  const mx=(pa.X+pb.X)/2,my=(pa.Y+pb.Y)/2,ac=cssVar('--accent');
+  ctx.strokeStyle=ac;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(pa.X,pa.Y);ctx.lineTo(pb.X,pb.Y);ctx.stroke();
+  ctx.font="700 12px Segoe UI, Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+  const wd=ctx.measureText(text).width+10;
+  ctx.fillStyle=cssVar('--panel');ctx.strokeStyle=ac;ctx.lineWidth=1;
+  if(ctx.roundRect){ctx.beginPath();ctx.roundRect(mx-wd/2,my-9,wd,18,5);ctx.fill();ctx.stroke();}
+  else{ctx.fillRect(mx-wd/2,my-9,wd,18);ctx.strokeRect(mx-wd/2,my-9,wd,18);}
+  ctx.fillStyle=ac;ctx.fillText(text,mx,my);
+}
+cv.addEventListener("pointerdown",e=>{dragging=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);});
+cv.addEventListener("pointermove",e=>{if(!dragging)return;rotY+=(e.clientX-lx)*0.01;rotX+=(e.clientY-ly)*0.01;rotX=Math.max(-1.4,Math.min(1.4,rotX));lx=e.clientX;ly=e.clientY;draw3D();});
+cv.addEventListener("pointerup",()=>dragging=false);
+cv.addEventListener("wheel",e=>{e.preventDefault();zoom*=e.deltaY<0?1.08:0.92;zoom=Math.max(0.4,Math.min(3,zoom));draw3D();},{passive:false});
+document.querySelectorAll(".view-ctrls [data-v]").forEach(b=>b.addEventListener("click",()=>{
+  spin=false;$("spin").textContent="▶ Girar";const v=b.dataset.v;
+  if(v==="iso"){rotX=0.42;rotY=0.75;}else if(v==="front"){rotX=0.1;rotY=0;}
+  else if(v==="side"){rotX=0.1;rotY=Math.PI/2;}else if(v==="top"){rotX=1.4;rotY=0.3;}
+  draw3D();
+}));
+$("spin").addEventListener("click",()=>{spin=!spin;$("spin").textContent=spin?"⏸ Detener":"▶ Girar";});
+(function loop(){if(spin){rotY+=0.008;draw3D();}requestAnimationFrame(loop);})();
+
+/* ======================= EVENTOS ======================= */
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",render));
+[["modo","modo"],["flujo","flujo"],["clase","clase"],["forma","shape"],["orient","orient"]].forEach(([id,key])=>{
+  $(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    S[key]=b.dataset.v;$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+    if(key==="modo"&&S.modo==="manual"&&current){ // arranca el modo manual con las medidas calculadas
+      $("alto").value=current.H.toFixed(2);$("ancho").value=current.W.toFixed(2);$("largo").value=current.L.toFixed(2);}
+    render();});
+});
+$("printBtn").addEventListener("click",()=>window.print());
+/* ---------- Pasos guiados ---------- */
+const STEPS=[...document.querySelectorAll(".step")];
+function openStep(n,scroll){
+  STEPS.forEach(st=>{const k=+st.dataset.step;st.classList.toggle("open",k===n);if(k<n)st.classList.add("done");});
+  if(scroll){const st=STEPS.find(x=>+x.dataset.step===n);if(st)st.scrollIntoView({block:"nearest",behavior:"smooth"});}
+}
+STEPS.forEach(st=>st.querySelector(".step-h").addEventListener("click",()=>{
+  const k=+st.dataset.step;
+  if(st.classList.contains("open")){st.classList.remove("open");} else openStep(k,false);
+}));
+document.querySelectorAll(".next[data-go]").forEach(b=>b.addEventListener("click",()=>openStep(+b.dataset.go,true)));
+$("themeBtn").addEventListener("click",()=>{
+  const cur=document.documentElement.getAttribute("data-theme");
+  const next=cur==="dark"?"light":(cur==="light"?"dark":(matchMedia("(prefers-color-scheme: dark)").matches?"light":"dark"));
+  document.documentElement.setAttribute("data-theme",next);
+  try{localStorage.setItem("fl_horno_theme",next);}catch(e){}
+  render();
+});
+try{const t=localStorage.getItem("fl_horno_theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}
+
+/* ---------- Pedir datos al cliente ---------- */
+function clientMessage(tone){
+  const name=$("msgName").value.trim();
+  const cyl=S.shape==="cyl";
+  const forma=cyl
+    ? "• Pieza cilíndrica (rotor/bobina): diámetro Ø y longitud, en metros\n• ¿Va parada (vertical) o acostada (horizontal)?"
+    : "• Medidas de la pieza o carro: largo × ancho × alto, en metros";
+  const comunes=[
+    "• Peso por carga (kg) y cuántas piezas entran por ciclo",
+    "• Material de la pieza",
+    "• Temperatura de proceso (°C) y en cuánto tiempo debe llegar",
+    "• ¿El proceso libera solventes? (pintura, barniz, resina)"
+  ].join("\n");
+  if(tone==="list")
+    return `Datos de la carga para dimensionar el horno:\n[ ] Forma: prismática (caja) o cilíndrica (rotor/bobina)\n[ ] ${cyl?"Diámetro Ø y longitud (m); parada o acostada":"Largo × ancho × alto (m)"}\n[ ] Peso por carga (kg) y piezas por ciclo\n[ ] Material de la pieza\n[ ] Temperatura de proceso (°C) y tiempo de calentamiento\n[ ] ¿Libera solventes? (pintura/barniz/resina)`;
+  if(tone==="mail")
+    return `Estimado(a)${name?" "+name:" cliente"}:\n\nPara preparar la propuesta del horno industrial le agradeceré los siguientes datos de la carga a procesar:\n\n${forma}\n${comunes}\n• Dimensiones del espacio disponible en planta, si lo tiene\n\nCon esta información calculamos capacidad, ventilación y dimensiones del equipo.\n\nQuedo atento. Saludos cordiales.\nFlamatec Hornos Industriales`;
+  return `${name?"Hola "+name+", ":"Hola, "}para cotizar su horno necesito los datos de la carga:\n\n${forma}\n${comunes}\n\nCon eso calculo capacidad y medidas del horno. ¡Gracias! 🔧🔥`;
+}
+function updateMsgLinks(){
+  const txt=encodeURIComponent($("msgText").value);
+  const ph=($("msgPhone").value||"").replace(/\D/g,"");
+  $("msgWa").href=ph?`https://wa.me/52${ph}?text=${txt}`:`https://wa.me/?text=${txt}`;
+  $("msgMail").href=`mailto:?subject=${encodeURIComponent("Datos de la carga para su horno — Flamatec")}&body=${txt}`;
+}
+function refreshMsg(){$("msgText").value=clientMessage($("msgTone").value);updateMsgLinks();}
+$("askBtn").addEventListener("click",()=>{refreshMsg();$("askOv").classList.add("show");});
+$("askClose").addEventListener("click",()=>$("askOv").classList.remove("show"));
+$("askOv").addEventListener("click",e=>{if(e.target===$("askOv"))$("askOv").classList.remove("show");});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("askOv").classList.remove("show");});
+$("msgTone").addEventListener("change",refreshMsg);
+["msgName","msgPhone","msgText"].forEach(id=>$(id).addEventListener("input",updateMsgLinks));
+$("msgCopy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText($("msgText").value);}
+  catch(e){const t=$("msgText");t.select();try{document.execCommand("copy");}catch(_){}}
+  const c=$("msgCopied");c.hidden=false;setTimeout(()=>c.hidden=true,1800);
+});
+
+window.addEventListener("resize",resizeCanvas);
+window.addEventListener("load",()=>{resizeCanvas();render();});
+render();
+</script>
+</body>
+</html>
